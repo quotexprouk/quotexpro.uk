@@ -1,0 +1,1356 @@
+<!doctype html>
+<html lang="en" class="is-refreshing">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="QUOTEX PRO demo license access page."
+    >
+    <title>QUOTEX PRO — Demo access</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Arial, Helvetica, sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        --page: #1b1e2d;
+        --surface: #2b3040;
+        --border: #444b5d;
+        --text: #f8f9fb;
+        --muted: #aeb6c5;
+        --green: #0caf61;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+        margin: 0;
+      }
+
+      body {
+        min-height: 100vh;
+        color: var(--text);
+        background:
+          radial-gradient(ellipse at 50% 35%, rgba(12, 175, 97, 0.1), transparent 55%),
+          var(--page);
+      }
+
+      .page-refresh-overlay {
+        position: fixed;
+        z-index: 1200;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #1b1e2d;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 220ms ease, visibility 0s linear 220ms;
+      }
+
+      html.is-refreshing .page-refresh-overlay {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition-delay: 0s;
+      }
+
+      html.is-refreshing,
+      html.is-refreshing body {
+        overflow: hidden;
+      }
+
+      .page-refresh-indicator {
+        display: grid;
+        place-items: center;
+      }
+
+      .brand-loader {
+        position: relative;
+        display: grid;
+        width: 104px;
+        height: 104px;
+        place-items: center;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(255, 255, 255, 0.82);
+      }
+
+      .page-refresh-spinner {
+        position: absolute;
+        inset: -3px;
+        border: 4px solid rgba(8, 118, 225, 0.13);
+        border-top-color: #0876e1;
+        border-right-color: #57b2ff;
+        border-radius: 50%;
+        box-shadow: 0 0 13px rgba(8, 118, 225, 0.2);
+        animation: page-refresh-spin 850ms linear infinite;
+      }
+
+      .page-refresh-logo {
+        position: relative;
+        width: 56px;
+        height: 56px;
+        object-fit: contain;
+        filter: brightness(0);
+        opacity: 1;
+      }
+
+      .screen-reader-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @keyframes page-refresh-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      .site-header {
+        display: flex;
+        min-height: 60px;
+        align-items: center;
+        padding: 8px clamp(16px, 5vw, 40px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-left: auto;
+      }
+
+      .header-action {
+        display: inline-flex;
+        min-height: 33px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 14px;
+        border: 0;
+        border-radius: 3px;
+        color: #fff;
+        background: #292d3b;
+        font-size: 12px;
+        font-weight: 700;
+        font-family: inherit;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background-color 160ms ease;
+      }
+
+      .header-action:hover {
+        background: #363b4b;
+      }
+
+      .header-action--primary {
+        background: var(--green);
+        box-shadow: 0 4px 12px rgba(0, 185, 97, 0.2);
+      }
+
+      .header-action--primary:hover {
+        background: #0bbd67;
+      }
+
+      .header-action:focus-visible {
+        outline: 2px solid #69b4ff;
+        outline-offset: 3px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .brand img {
+        display: block;
+        width: 34px;
+        height: 34px;
+        object-fit: contain;
+      }
+
+      .brand-name {
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.018em;
+      }
+
+      .page-stage {
+        display: grid;
+        min-height: calc(100vh - 60px);
+        min-height: calc(100dvh - 60px);
+        place-items: center;
+        padding: clamp(20px, 5vw, 40px);
+      }
+
+      .contact-page {
+        grid-column: 1 / -1;
+        align-self: start;
+        width: min(100%, 980px);
+        margin: 0 auto;
+        padding-top: clamp(90px, 18vh, 210px);
+      }
+
+      .contact-page h1 {
+        margin: 0;
+        font-size: clamp(42px, 11vw, 68px);
+        font-weight: 700;
+        line-height: 1.08;
+      }
+
+      .contact-intro {
+        max-width: 880px;
+        margin: clamp(26px, 6vw, 48px) 0 0;
+        color: #b7bac4;
+        font-size: clamp(18px, 5vw, 25px);
+        line-height: 1.62;
+      }
+
+      .contact-page h2 {
+        margin: clamp(46px, 10vw, 76px) 0 22px;
+        font-size: clamp(23px, 6vw, 34px);
+        line-height: 1.2;
+      }
+
+      .contact-topics {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .contact-topic {
+        display: inline-flex;
+        min-height: 62px;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 16px;
+        border: 0;
+        border-radius: 8px;
+        color: #fff;
+        background: #34394b;
+        font: inherit;
+        font-size: clamp(15px, 4vw, 20px);
+        font-weight: 700;
+        line-height: 1.25;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 160ms ease, transform 160ms ease;
+      }
+
+      .contact-topic:hover {
+        background: #41475b;
+        transform: translateY(-1px);
+      }
+
+      .contact-topic:focus-visible,
+      .attachment-dropzone:focus-within,
+      .attachment-remove:focus-visible,
+      .support-submit:focus-visible {
+        outline: 2px solid #399cff;
+        outline-offset: 3px;
+      }
+
+      .contact-form-shell {
+        margin-top: 28px;
+        padding: clamp(10px, 4vw, 18px);
+        border-radius: 16px;
+        background: rgba(43, 48, 64, 0.72);
+      }
+
+      .support-form-card {
+        padding: clamp(22px, 5vw, 42px);
+        border-radius: 13px;
+        background: #2b3040;
+      }
+
+      .support-form-card h3 {
+        margin: 0 0 clamp(26px, 6vw, 42px);
+        font-size: clamp(19px, 5vw, 27px);
+        line-height: 1.3;
+        text-align: center;
+      }
+
+      .support-form {
+        display: grid;
+        gap: clamp(19px, 5vw, 30px);
+      }
+
+      .support-field {
+        display: grid;
+        gap: 7px;
+      }
+
+      .support-field label {
+        color: #c1c6d3;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .support-field input,
+      .support-field textarea {
+        width: 100%;
+        min-height: 54px;
+        padding: 14px 15px;
+        border: 1px solid #596278;
+        border-radius: 8px;
+        outline: none;
+        color: var(--text);
+        background: #252a3a;
+        font: inherit;
+        font-size: 16px;
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+      }
+
+      .support-field textarea {
+        min-height: 168px;
+        resize: vertical;
+      }
+
+      .support-field input::placeholder,
+      .support-field textarea::placeholder {
+        color: #818a9e;
+      }
+
+      .support-field input:focus,
+      .support-field textarea:focus {
+        border-color: #399cff;
+        box-shadow: 0 0 0 3px rgba(57, 156, 255, 0.16);
+      }
+
+      .attachment-dropzone {
+        display: grid;
+        min-height: 150px;
+        align-content: center;
+        justify-items: center;
+        gap: 10px;
+        padding: 20px;
+        border: 1px dashed #1689ff;
+        border-radius: 9px;
+        color: #c4c8d2;
+        background: rgba(38, 68, 109, 0.2);
+        text-align: center;
+        cursor: pointer;
+        transition: background-color 160ms ease, border-color 160ms ease;
+      }
+
+      .attachment-dropzone.is-dragging,
+      .attachment-dropzone:hover {
+        border-color: #68b4ff;
+        background: rgba(38, 90, 150, 0.27);
+      }
+
+      .attachment-dropzone strong {
+        color: #f5f6fa;
+        font-size: 20px;
+      }
+
+      .attachment-dropzone span {
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .attachment-dropzone input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
+      }
+
+      .attachment-list {
+        display: grid;
+        gap: 8px;
+        margin: -10px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .attachment-list:empty {
+        display: none;
+      }
+
+      .attachment-list li {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 10px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 7px;
+        color: #d8dce5;
+        font-size: 13px;
+      }
+
+      .attachment-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .attachment-remove {
+        flex: 0 0 auto;
+        padding: 4px 7px;
+        border: 0;
+        border-radius: 5px;
+        color: #ffc5c5;
+        background: transparent;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .support-status {
+        margin: -9px 0 0;
+        color: #f1d59c;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .support-status[hidden] {
+        display: none;
+      }
+
+      .support-submit {
+        min-height: 58px;
+        border: 0;
+        border-radius: 9px;
+        color: #fff;
+        background: linear-gradient(180deg, #12bb6a 0%, #078d4d 100%);
+        box-shadow: 0 8px 20px rgba(12, 175, 97, 0.18);
+        font: inherit;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: filter 160ms ease, transform 160ms ease;
+      }
+
+      .support-submit:hover {
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+      }
+
+      .panel {
+        width: min(100%, 500px);
+        padding: clamp(26px, 6vw, 42px);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: rgba(43, 48, 64, 0.94);
+        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.3);
+        text-align: center;
+      }
+
+      .loading-panel {
+        display: grid;
+        min-height: 230px;
+        align-content: center;
+        justify-items: center;
+        gap: 18px;
+      }
+
+      .spinner {
+        width: 34px;
+        height: 34px;
+        border: 3px solid rgba(255, 255, 255, 0.16);
+        border-top-color: var(--green);
+        border-radius: 50%;
+        animation: spin 750ms linear infinite;
+      }
+
+      .loading-text {
+        margin: 0;
+        color: #d7dce5;
+        font-size: 15px;
+      }
+
+      .profile-panel {
+        text-align: left;
+      }
+
+      .profile-icon {
+        display: grid;
+        width: 58px;
+        height: 58px;
+        margin: 0 auto 16px;
+        place-items: center;
+        border: 1px solid rgba(77, 157, 255, 0.28);
+        border-radius: 50%;
+        color: #69b4ff;
+        background: rgba(49, 124, 219, 0.12);
+      }
+
+      .profile-icon svg {
+        width: 30px;
+        height: 30px;
+      }
+
+      .profile-heading {
+        text-align: center;
+      }
+
+      .eyebrow {
+        margin: 0 0 7px;
+        color: #8bbdff;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(25px, 6vw, 34px);
+        line-height: 1.2;
+      }
+
+      .description {
+        max-width: 390px;
+        margin: 10px auto 22px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.6;
+        text-align: center;
+      }
+
+      .profile-form {
+        display: grid;
+        gap: 16px;
+      }
+
+      .profile-field {
+        display: grid;
+        gap: 7px;
+      }
+
+      .profile-field label {
+        color: #d9deea;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .profile-field input {
+        width: 100%;
+        min-height: 48px;
+        padding: 0 13px;
+        border: 1px solid #596278;
+        border-radius: 9px;
+        outline: none;
+        color: var(--text);
+        background: #222737;
+        font: inherit;
+        font-size: 15px;
+        transition: border-color 160ms ease, box-shadow 160ms ease;
+      }
+
+      .profile-field input::placeholder {
+        color: #818a9e;
+      }
+
+      .profile-field input:focus {
+        border-color: #399cff;
+        box-shadow: 0 0 0 3px rgba(57, 156, 255, 0.18);
+      }
+
+      .profile-status {
+        margin: -4px 0 0;
+        color: #ffc5c5;
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .profile-status[hidden] {
+        display: none;
+      }
+
+      .profile-save,
+      .home-link {
+        display: inline-flex;
+        min-height: 46px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 20px;
+        border: 1px solid #0caf61;
+        border-radius: 9px;
+        color: #fff;
+        background: linear-gradient(180deg, #12bb6a 0%, #078d4d 100%);
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: filter 160ms ease, transform 160ms ease;
+      }
+
+      .profile-save {
+        width: 100%;
+        margin-top: 2px;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .profile-save:hover,
+      .home-link:hover {
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+      }
+
+      .profile-save:focus-visible,
+      .home-link:focus-visible {
+        outline: 2px solid #69b4ff;
+        outline-offset: 3px;
+      }
+
+      .profile-saved {
+        text-align: center;
+      }
+
+      .success-mark {
+        display: grid;
+        width: 54px;
+        height: 54px;
+        margin: 0 auto 18px;
+        place-items: center;
+        border: 1px solid rgba(12, 175, 97, 0.4);
+        border-radius: 50%;
+        color: #8bf0bb;
+        background: rgba(12, 175, 97, 0.12);
+        font-size: 28px;
+        font-weight: 700;
+      }
+
+      .profile-saved .eyebrow {
+        color: #8bf0bb;
+      }
+
+      .profile-saved .home-link {
+        margin-top: 24px;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (min-width: 640px) {
+        .brand img {
+          width: 36px;
+          height: 36px;
+        }
+
+        .brand-name {
+          font-size: 16px;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .site-header {
+          gap: 10px;
+          padding-right: 12px;
+          padding-left: 12px;
+        }
+
+        .brand img {
+          width: 48px;
+          height: 48px;
+        }
+
+        .brand-name {
+          display: none;
+        }
+
+        .header-actions {
+          gap: 8px;
+        }
+
+        .header-action {
+          min-height: 38px;
+          padding: 0 11px;
+        }
+      }
+
+      @media (max-width: 560px) {
+        .brand-loader {
+          width: 82px;
+          height: 82px;
+        }
+
+        .page-refresh-logo {
+          width: 44px;
+          height: 44px;
+        }
+      }
+
+      @media (max-width: 370px) {
+        .header-actions {
+          gap: 6px;
+        }
+
+        .header-action {
+          min-height: 34px;
+          padding: 0 8px;
+          font-size: 11px;
+        }
+
+        .contact-topics {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .contact-page {
+          padding-top: 72px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .page-refresh-overlay {
+          transition: none;
+        }
+
+        .page-refresh-spinner {
+          border-color: rgba(8, 118, 225, 0.5);
+          animation-duration: 0.01ms;
+        }
+
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-refresh-overlay">
+      <div class="page-refresh-indicator">
+        <span class="brand-loader" aria-hidden="true">
+          <span class="page-refresh-spinner"></span>
+          <img
+            class="page-refresh-logo"
+            src="./brand_logo_transparent-DS0yQ0ca.png"
+            alt=""
+            decoding="async"
+          >
+        </span>
+        <span class="screen-reader-only" role="status" aria-live="polite" data-i18n="loadingPage">Loading page</span>
+      </div>
+    </div>
+    <header class="site-header">
+      <a class="brand" href="./index.html#home" aria-label="QUOTEX PRO home" data-i18n-aria="brandHome">
+        <img src="./brand_logo_transparent-DS0yQ0ca.png" alt="">
+        <span class="brand-name">QUOTEX PRO</span>
+      </a>
+      <nav class="header-actions" aria-label="Account" data-i18n-aria="accountNavigation">
+        <a class="header-action" href="./index.html?licenseLogin=1" data-i18n="login">Log in</a>
+        <button class="header-action header-action--primary" id="contact-page-trigger" type="button" aria-controls="contact-page" aria-expanded="false" data-i18n="contactUs">Contact us</button>
+      </nav>
+    </header>
+    <main class="page-stage">
+      <section class="panel loading-panel" id="access-loading" role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="loading-text" data-i18n="preparingAccess">Preparing your demo access...</p>
+      </section>
+      <section class="panel profile-panel" id="profile-panel" aria-labelledby="profile-heading" hidden>
+        <div class="profile-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.8" />
+            <path d="M5 20c.7-3.5 3.2-5.3 7-5.3s6.3 1.8 7 5.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="profile-heading">
+          <p class="eyebrow" data-i18n="profileEyebrow">QUOTEX PRO profile</p>
+          <h1 id="profile-heading" data-i18n="profileHeading">Personal information</h1>
+          <p class="description" data-i18n="profileDescription">All details are optional. Save to continue, even if you leave the fields blank.</p>
+        </div>
+        <form class="profile-form" id="profile-form">
+          <div class="profile-field">
+            <label for="profile-nickname" data-i18n="nickname">Nickname</label>
+            <input id="profile-nickname" name="nickname" type="text" maxlength="40" autocomplete="nickname">
+          </div>
+          <div class="profile-field">
+            <label for="profile-first-name" data-i18n="firstName">First Name</label>
+            <input id="profile-first-name" name="given-name" type="text" maxlength="60" autocomplete="given-name" placeholder="Enter your first name" data-i18n-placeholder="firstNamePlaceholder">
+          </div>
+          <div class="profile-field">
+            <label for="profile-last-name" data-i18n="lastName">Last Name</label>
+            <input id="profile-last-name" name="family-name" type="text" maxlength="60" autocomplete="family-name" placeholder="Enter your last name" data-i18n-placeholder="lastNamePlaceholder">
+          </div>
+          <div class="profile-field">
+            <label for="profile-country" data-i18n="country">Country</label>
+            <input id="profile-country" name="country" type="text" maxlength="80" autocomplete="country-name" list="country-options" placeholder="Type to find your country" data-i18n-placeholder="countryPlaceholder">
+            <datalist id="country-options"></datalist>
+          </div>
+          <p class="profile-status" id="profile-status" role="status" aria-live="polite" hidden></p>
+          <button class="profile-save" type="submit" data-i18n="save">Save</button>
+        </form>
+      </section>
+      <section class="panel profile-saved" id="access-ready" aria-labelledby="access-heading" hidden>
+        <div class="success-mark" aria-hidden="true">✓</div>
+        <p class="eyebrow" data-i18n="profileSaved">Profile saved</p>
+        <h1 id="access-heading" data-i18n="accessReady">Your access is ready</h1>
+        <p class="description" data-i18n="savedDescription">Your optional profile details have been saved on this device.</p>
+        <a class="home-link" href="./index.html#home" data-i18n="returnHome">Return to QUOTEX PRO</a>
+      </section>
+      <section class="contact-page" id="contact-page" aria-labelledby="contact-heading" hidden>
+        <h1 id="contact-heading" data-i18n="feedbackHeading">Feedback</h1>
+        <p class="contact-intro" data-i18n="contactIntro">
+          For help with an active account, visit the Support area in your profile. If you cannot sign in or restore access, choose a topic below to get help.
+        </p>
+        <h2 data-i18n="chooseTopic">Choose a topic</h2>
+        <div class="contact-topics">
+          <a class="contact-topic" href="https://market-qx.info/en/contacts/" data-i18n="accountRecovery">Account recovery</a>
+          <button
+            class="contact-topic"
+            id="other-problem"
+            type="button"
+            aria-expanded="false"
+            aria-controls="contact-form-shell"
+            data-i18n="otherProblem"
+          >Other problem</button>
+        </div>
+        <section class="contact-form-shell" id="contact-form-shell" aria-labelledby="support-form-heading" hidden>
+          <div class="support-form-card">
+            <h3 id="support-form-heading" data-i18n="supportFormHeading">Fill out the support form for help</h3>
+            <form class="support-form" id="support-form">
+              <div class="support-field">
+                <label for="support-account-email" data-i18n="accountEmail">Account Email</label>
+                <input id="support-account-email" name="accountEmail" type="email" autocomplete="email" placeholder="Enter email" data-i18n-placeholder="emailPlaceholder" required>
+              </div>
+              <div class="support-field">
+                <label for="support-contact-email" data-i18n="contactEmail">Email to contact you</label>
+                <input id="support-contact-email" name="contactEmail" type="email" autocomplete="email" placeholder="Enter email" data-i18n-placeholder="emailPlaceholder" required>
+              </div>
+              <div class="support-field">
+                <label for="support-message" data-i18n="message">Message</label>
+                <textarea id="support-message" name="message" placeholder="Your message..." data-i18n-placeholder="messagePlaceholder" required></textarea>
+              </div>
+              <label class="attachment-dropzone" id="attachment-dropzone" for="support-attachments">
+                <strong data-i18n="attachments">Attachments</strong>
+                <span class="attachment-instructions"><span data-i18n="attachmentClick">Click or drop files here</span><br><span data-i18n="attachmentFormats">Formats: jpg, jpeg, png, pdf · Max: 2 MB each, 2 files</span></span>
+                <input
+                  id="support-attachments"
+                  name="attachments"
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                  multiple
+                >
+              </label>
+              <ul class="attachment-list" id="attachment-list" aria-label="Selected attachments" data-i18n-aria="selectedAttachments"></ul>
+              <p class="support-status" id="support-status" role="status" aria-live="polite" hidden></p>
+              <button class="support-submit" type="submit" data-i18n="sendRequest">Send request</button>
+            </form>
+          </div>
+        </section>
+      </section>
+    </main>
+    <script>
+      const PROFILE_STORAGE_KEY = "quotexDemoProfile";
+      const profileForm = document.getElementById("profile-form");
+      const profileNickname = document.getElementById("profile-nickname");
+      const profileFirstName = document.getElementById("profile-first-name");
+      const profileLastName = document.getElementById("profile-last-name");
+      const profileCountry = document.getElementById("profile-country");
+      const profileStatus = document.getElementById("profile-status");
+      const profilePanel = document.getElementById("profile-panel");
+      const accessLoading = document.getElementById("access-loading");
+      const accessReady = document.getElementById("access-ready");
+      const contactPage = document.getElementById("contact-page");
+      const contactPageTrigger = document.getElementById("contact-page-trigger");
+      const otherProblemButton = document.getElementById("other-problem");
+      const contactFormShell = document.getElementById("contact-form-shell");
+      const supportForm = document.getElementById("support-form");
+      const supportStatus = document.getElementById("support-status");
+      const attachmentInput = document.getElementById("support-attachments");
+      const attachmentDropzone = document.getElementById("attachment-dropzone");
+      const attachmentList = document.getElementById("attachment-list");
+      const MAX_ATTACHMENT_COUNT = 2;
+      const MAX_ATTACHMENT_SIZE = 2 * 1024 * 1024;
+      const ALLOWED_ATTACHMENT_EXTENSIONS = new Set(["jpg", "jpeg", "png", "pdf"]);
+      const LANGUAGE_STORAGE_KEY = "quotexLanguage";
+      const languageMessages = {
+        en: {
+          title: "QUOTEX PRO — Demo access",
+          contactTitle: "Feedback | QUOTEX PRO",
+          brandHome: "QUOTEX PRO home",
+          accountNavigation: "Account",
+          login: "Log in",
+          contactUs: "Contact us",
+          loadingPage: "Loading page",
+          preparingAccess: "Preparing your demo access...",
+          profileEyebrow: "QUOTEX PRO profile",
+          profileHeading: "Personal information",
+          profileDescription: "All details are optional. Save to continue, even if you leave the fields blank.",
+          nickname: "Nickname",
+          firstName: "First Name",
+          lastName: "Last Name",
+          country: "Country",
+          firstNamePlaceholder: "Enter your first name",
+          lastNamePlaceholder: "Enter your last name",
+          countryPlaceholder: "Type to find your country",
+          save: "Save",
+          profileSaved: "Profile saved",
+          accessReady: "Your access is ready",
+          savedDescription: "Your optional profile details have been saved on this device.",
+          returnHome: "Return to QUOTEX PRO",
+          feedbackHeading: "Feedback",
+          contactIntro: "For help with an active account, visit the Support area in your profile. If you cannot sign in or restore access, choose a topic below to get help.",
+          chooseTopic: "Choose a topic",
+          accountRecovery: "Account recovery",
+          otherProblem: "Other problem",
+          supportFormHeading: "Fill out the support form for help",
+          accountEmail: "Account Email",
+          contactEmail: "Email to contact you",
+          emailPlaceholder: "Enter email",
+          message: "Message",
+          messagePlaceholder: "Your message...",
+          attachments: "Attachments",
+          attachmentClick: "Click or drop files here",
+          attachmentFormats: "Formats: jpg, jpeg, png, pdf · Max: 2 MB each, 2 files",
+          selectedAttachments: "Selected attachments",
+          sendRequest: "Send request",
+          removeAttachment: "Remove",
+          removeAttachmentAria: "Remove {filename}",
+          fileInvalid: "{filename} is not allowed. Use JPG, JPEG, PNG, or PDF files up to 2 MB each.",
+          attachmentLimit: "You can attach up to 2 files.",
+          profileLoadError: "Saved profile details could not be loaded. You can still enter and save them.",
+          profileSaveError: "Your details could not be saved in this browser. Check storage permissions and try again.",
+          countrySuggestionsUnavailable: "Country suggestions are unavailable. You can still type your country.",
+          supportNotSent: "Message delivery is not connected yet. Your request has not been sent."
+        },
+        bn: {
+          title: "QUOTEX PRO — ডেমো অ্যাক্সেস",
+          contactTitle: "মতামত | QUOTEX PRO",
+          brandHome: "QUOTEX PRO হোম",
+          accountNavigation: "অ্যাকাউন্ট",
+          login: "লগ ইন",
+          contactUs: "যোগাযোগ করুন",
+          loadingPage: "পৃষ্ঠা লোড হচ্ছে",
+          preparingAccess: "আপনার ডেমো অ্যাক্সেস প্রস্তুত করা হচ্ছে...",
+          profileEyebrow: "QUOTEX PRO প্রোফাইল",
+          profileHeading: "ব্যক্তিগত তথ্য",
+          profileDescription: "সব তথ্য ঐচ্ছিক। কোনো তথ্য না দিলেও সংরক্ষণ করুন চাপলে পরের ধাপে যেতে পারবেন।",
+          nickname: "ডাকনাম",
+          firstName: "নামের প্রথম অংশ",
+          lastName: "নামের শেষ অংশ",
+          country: "দেশ",
+          firstNamePlaceholder: "আপনার নামের প্রথম অংশ লিখুন",
+          lastNamePlaceholder: "আপনার নামের শেষ অংশ লিখুন",
+          countryPlaceholder: "দেশ খুঁজতে টাইপ করুন",
+          save: "সংরক্ষণ করুন",
+          profileSaved: "প্রোফাইল সংরক্ষিত হয়েছে",
+          accessReady: "আপনার অ্যাক্সেস প্রস্তুত",
+          savedDescription: "আপনার ঐচ্ছিক প্রোফাইলের তথ্য এই ডিভাইসে সংরক্ষণ করা হয়েছে।",
+          returnHome: "QUOTEX PRO-তে ফিরে যান",
+          feedbackHeading: "মতামত",
+          contactIntro: "সক্রিয় অ্যাকাউন্টের সহায়তার জন্য আপনার প্রোফাইলের সহায়তা বিভাগে যান। লগ ইন বা অ্যাক্সেস ফিরে পেতে সমস্যা হলে নিচের বিষয় থেকে সহায়তা বেছে নিন।",
+          chooseTopic: "একটি বিষয় বেছে নিন",
+          accountRecovery: "অ্যাকাউন্ট পুনরুদ্ধার",
+          otherProblem: "অন্যান্য সমস্যা",
+          supportFormHeading: "সহায়তার জন্য ফর্মটি পূরণ করুন",
+          accountEmail: "অ্যাকাউন্টের ইমেইল",
+          contactEmail: "আপনার সাথে যোগাযোগের ইমেইল",
+          emailPlaceholder: "ইমেইল লিখুন",
+          message: "বার্তা",
+          messagePlaceholder: "আপনার বার্তা লিখুন...",
+          attachments: "সংযুক্তি",
+          attachmentClick: "এখানে ক্লিক করুন অথবা ফাইল টেনে আনুন",
+          attachmentFormats: "ফরম্যাট: jpg, jpeg, png, pdf · সর্বোচ্চ: প্রতিটি ২ MB, ২টি ফাইল",
+          selectedAttachments: "নির্বাচিত সংযুক্তি",
+          sendRequest: "অনুরোধ পাঠান",
+          removeAttachment: "সরান",
+          removeAttachmentAria: "{filename} সরান",
+          fileInvalid: "{filename} গ্রহণযোগ্য নয়। সর্বোচ্চ ২ MB-এর JPG, JPEG, PNG বা PDF ফাইল ব্যবহার করুন।",
+          attachmentLimit: "সর্বোচ্চ ২টি ফাইল সংযুক্ত করতে পারবেন।",
+          profileLoadError: "সংরক্ষিত প্রোফাইলের তথ্য লোড করা যায়নি। আপনি তথ্য লিখে সংরক্ষণ করতে পারবেন।",
+          profileSaveError: "এই ব্রাউজারে তথ্য সংরক্ষণ করা যায়নি। স্টোরেজ অনুমতি পরীক্ষা করে আবার চেষ্টা করুন।",
+          countrySuggestionsUnavailable: "দেশের পরামর্শ দেখানো যাচ্ছে না। আপনি নিজে দেশের নাম লিখতে পারবেন।",
+          supportNotSent: "বার্তা পাঠানোর ব্যবস্থা এখনো সংযুক্ত নয়। আপনার অনুরোধ পাঠানো হয়নি।"
+        },
+        ar: {
+          title: "QUOTEX PRO — الوصول التجريبي",
+          contactTitle: "ملاحظات | QUOTEX PRO",
+          brandHome: "الصفحة الرئيسية لـ QUOTEX PRO",
+          accountNavigation: "الحساب",
+          login: "تسجيل الدخول",
+          contactUs: "اتصل بنا",
+          loadingPage: "جارٍ تحميل الصفحة",
+          preparingAccess: "جارٍ تجهيز الوصول التجريبي...",
+          profileEyebrow: "ملف QUOTEX PRO",
+          profileHeading: "المعلومات الشخصية",
+          profileDescription: "جميع التفاصيل اختيارية. اضغط على حفظ للمتابعة حتى إذا تركت الحقول فارغة.",
+          nickname: "اسم المستخدم",
+          firstName: "الاسم الأول",
+          lastName: "اسم العائلة",
+          country: "الدولة",
+          firstNamePlaceholder: "أدخل اسمك الأول",
+          lastNamePlaceholder: "أدخل اسم العائلة",
+          countryPlaceholder: "اكتب للبحث عن دولتك",
+          save: "حفظ",
+          profileSaved: "تم حفظ الملف الشخصي",
+          accessReady: "أصبح الوصول جاهزًا",
+          savedDescription: "تم حفظ تفاصيل ملفك الاختيارية على هذا الجهاز.",
+          returnHome: "العودة إلى QUOTEX PRO",
+          feedbackHeading: "الملاحظات",
+          contactIntro: "للحصول على مساعدة بشأن حساب نشط، انتقل إلى قسم الدعم في ملفك الشخصي. إذا تعذر تسجيل الدخول أو استعادة الوصول، فاختر موضوعًا أدناه للمساعدة.",
+          chooseTopic: "اختر موضوعًا",
+          accountRecovery: "استعادة الحساب",
+          otherProblem: "مشكلة أخرى",
+          supportFormHeading: "املأ نموذج الدعم للحصول على المساعدة",
+          accountEmail: "البريد الإلكتروني للحساب",
+          contactEmail: "البريد الإلكتروني للتواصل معك",
+          emailPlaceholder: "أدخل البريد الإلكتروني",
+          message: "الرسالة",
+          messagePlaceholder: "اكتب رسالتك...",
+          attachments: "المرفقات",
+          attachmentClick: "انقر هنا أو اسحب الملفات وأفلتها",
+          attachmentFormats: "الصيغ: jpg وjpeg وpng وpdf · الحد الأقصى: 2 ميغابايت لكل ملف، ملفان",
+          selectedAttachments: "المرفقات المحددة",
+          sendRequest: "إرسال الطلب",
+          removeAttachment: "إزالة",
+          removeAttachmentAria: "إزالة {filename}",
+          fileInvalid: "الملف {filename} غير مسموح. استخدم JPG أو JPEG أو PNG أو PDF بحجم لا يتجاوز 2 ميغابايت لكل ملف.",
+          attachmentLimit: "يمكنك إرفاق ملفين كحد أقصى.",
+          profileLoadError: "تعذر تحميل تفاصيل الملف المحفوظة. لا يزال بإمكانك إدخالها وحفظها.",
+          profileSaveError: "تعذر حفظ تفاصيلك في هذا المتصفح. تحقق من أذونات التخزين وحاول مرة أخرى.",
+          countrySuggestionsUnavailable: "اقتراحات الدول غير متاحة. لا يزال بإمكانك كتابة اسم دولتك.",
+          supportNotSent: "لم يتم ربط خدمة إرسال الرسائل بعد. لم يتم إرسال طلبك."
+        }
+      };
+      let currentLanguage = getPreferredLanguage();
+      let selectedAttachments = [];
+      let profileStatusKey = "";
+      let supportStatusKey = "";
+      let supportStatusParameters = {};
+      let lastAccessView = "profile";
+      let brandLoadingTimer = 0;
+
+      function getPreferredLanguage() {
+        try {
+          const preferredLanguage = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+          return Object.prototype.hasOwnProperty.call(languageMessages, preferredLanguage)
+            ? preferredLanguage
+            : "en";
+        } catch (error) {
+          console.error("Could not read the saved language preference.", error);
+          return "en";
+        }
+      }
+
+      function translate(key, parameters = {}) {
+        let message = languageMessages[currentLanguage][key];
+        Object.entries(parameters).forEach(([name, value]) => {
+          message = message.split(`{${name}}`).join(value);
+        });
+        return message;
+      }
+
+      function applyAccessLanguage(language) {
+        if (!Object.prototype.hasOwnProperty.call(languageMessages, language)) return;
+        currentLanguage = language;
+        document.documentElement.lang = language;
+        document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+        document.title = contactPage.hidden
+          ? languageMessages[language].title
+          : languageMessages[language].contactTitle;
+        document.querySelectorAll("[data-i18n]").forEach((element) => {
+          element.textContent = languageMessages[language][element.dataset.i18n];
+        });
+        document.querySelectorAll("[data-i18n-placeholder]").forEach((element) => {
+          element.placeholder = languageMessages[language][element.dataset.i18nPlaceholder];
+        });
+        document.querySelectorAll("[data-i18n-aria]").forEach((element) => {
+          element.setAttribute(
+            "aria-label",
+            languageMessages[language][element.dataset.i18nAria]
+          );
+        });
+        if (profileStatusKey) profileStatus.textContent = translate(profileStatusKey);
+        if (supportStatusKey) {
+          supportStatus.textContent = translate(supportStatusKey, supportStatusParameters);
+        }
+        try {
+          populateCountrySuggestions(language);
+        } catch (error) {
+          console.error("Could not load country suggestions.", error);
+          showProfileStatus("countrySuggestionsUnavailable");
+        }
+        renderAttachments();
+      }
+
+      function generateNickname() {
+        return `#QuotexUser${Math.floor(Math.random() * 99990) + 10}`;
+      }
+
+      function populateCountrySuggestions(language) {
+        const countryOptions = document.getElementById("country-options");
+        const displayNames = new Intl.DisplayNames([language], { type: "region" });
+        const countryNames = new Set();
+        countryOptions.replaceChildren();
+        for (let first = 65; first <= 90; first += 1) {
+          for (let second = 65; second <= 90; second += 1) {
+            const code = String.fromCharCode(first, second);
+            const name = displayNames.of(code);
+            if (name && name !== code && !/^unknown region$/i.test(name)) {
+              countryNames.add(name);
+            }
+          }
+        }
+        Array.from(countryNames)
+          .sort((left, right) => left.localeCompare(right))
+          .forEach((name) => {
+            const option = document.createElement("option");
+            option.value = name;
+            countryOptions.append(option);
+          });
+      }
+
+      function showProfileStatus(key) {
+        profileStatusKey = key;
+        profileStatus.textContent = translate(key);
+        profileStatus.hidden = false;
+      }
+
+      function runWithBrandLoading(onComplete, duration = 420) {
+        window.clearTimeout(brandLoadingTimer);
+        document.documentElement.classList.add("is-refreshing");
+        brandLoadingTimer = window.setTimeout(() => {
+          brandLoadingTimer = 0;
+          document.documentElement.classList.remove("is-refreshing");
+          onComplete();
+        }, duration);
+      }
+
+      function renderContactPage(updateHistory) {
+        if (updateHistory && window.location.hash !== "#contact") {
+          window.history.pushState({ view: "contact" }, "", "#contact");
+        }
+        accessLoading.hidden = true;
+        profilePanel.hidden = true;
+        accessReady.hidden = true;
+        contactPage.hidden = false;
+        contactPageTrigger.setAttribute("aria-expanded", "true");
+        document.title = languageMessages[currentLanguage].contactTitle;
+        window.scrollTo(0, 0);
+      }
+
+      function showContactPage(updateHistory = true) {
+        if (!contactPage.hidden) return;
+        runWithBrandLoading(() => renderContactPage(updateHistory));
+      }
+
+      function restoreAccessView() {
+        contactPage.hidden = true;
+        profilePanel.hidden = lastAccessView !== "profile";
+        accessReady.hidden = lastAccessView !== "ready";
+        contactPageTrigger.setAttribute("aria-expanded", "false");
+        document.title = languageMessages[currentLanguage].title;
+        window.scrollTo(0, 0);
+      }
+
+      function setSupportStatus(key, parameters = {}) {
+        supportStatusKey = key;
+        supportStatusParameters = parameters;
+        supportStatus.textContent = translate(key, parameters);
+        supportStatus.hidden = false;
+      }
+
+      function renderAttachments() {
+        attachmentList.replaceChildren();
+        selectedAttachments.forEach((file, index) => {
+          const item = document.createElement("li");
+          const name = document.createElement("span");
+          name.className = "attachment-name";
+          name.textContent = `${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`;
+          const remove = document.createElement("button");
+          remove.className = "attachment-remove";
+          remove.type = "button";
+          remove.textContent = translate("removeAttachment");
+          remove.setAttribute(
+            "aria-label",
+            translate("removeAttachmentAria", { filename: file.name })
+          );
+          remove.addEventListener("click", () => {
+            selectedAttachments.splice(index, 1);
+            renderAttachments();
+          });
+          item.append(name, remove);
+          attachmentList.append(item);
+        });
+      }
+
+      function addAttachments(files) {
+        const incoming = Array.from(files);
+        const invalidFile = incoming.find((file) => {
+          const extension = file.name.split(".").pop().toLowerCase();
+          return (
+            !ALLOWED_ATTACHMENT_EXTENSIONS.has(extension) ||
+            file.size > MAX_ATTACHMENT_SIZE
+          );
+        });
+        if (invalidFile) {
+          setSupportStatus("fileInvalid", { filename: invalidFile.name });
+          attachmentInput.value = "";
+          return;
+        }
+        if (selectedAttachments.length + incoming.length > MAX_ATTACHMENT_COUNT) {
+          setSupportStatus("attachmentLimit");
+          attachmentInput.value = "";
+          return;
+        }
+        selectedAttachments.push(...incoming);
+        supportStatusKey = "";
+        supportStatusParameters = {};
+        supportStatus.hidden = true;
+        renderAttachments();
+        attachmentInput.value = "";
+      }
+
+      applyAccessLanguage(currentLanguage);
+
+      try {
+        window.sessionStorage.removeItem("quotexVerificationStage");
+      } catch (error) {
+        console.error("Could not clear the previous license modal state.", error);
+      }
+
+      profileNickname.value = generateNickname();
+      try {
+        const savedProfile = window.localStorage.getItem(PROFILE_STORAGE_KEY);
+        if (savedProfile) {
+          const profile = JSON.parse(savedProfile);
+          profileNickname.value = profile.nickname || profileNickname.value;
+          profileFirstName.value = profile.firstName || "";
+          profileLastName.value = profile.lastName || "";
+          profileCountry.value = profile.country || "";
+        }
+      } catch (error) {
+        console.error("Could not load the saved demo profile.", error);
+        showProfileStatus("profileLoadError");
+      }
+
+      profileForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const profile = {
+          nickname: profileNickname.value.trim() || generateNickname(),
+          firstName: profileFirstName.value.trim(),
+          lastName: profileLastName.value.trim(),
+          country: profileCountry.value.trim()
+        };
+        try {
+          window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
+        } catch (error) {
+          console.error("Could not save the demo profile.", error);
+          showProfileStatus("profileSaveError");
+          return;
+        }
+
+        runWithBrandLoading(() => {
+          window.location.assign("./qxpro.login.html");
+        });
+      });
+
+      contactPageTrigger.addEventListener("click", () => showContactPage());
+
+      window.addEventListener("pagehide", () => {
+        window.clearTimeout(brandLoadingTimer);
+        brandLoadingTimer = 0;
+        document.documentElement.classList.add("is-refreshing");
+      });
+
+      window.addEventListener("pageshow", (event) => {
+        if (!event.persisted) return;
+        window.clearTimeout(brandLoadingTimer);
+        brandLoadingTimer = 0;
+        document.documentElement.classList.remove("is-refreshing");
+      });
+
+      window.addEventListener("popstate", () => {
+        if (window.location.hash === "#contact") {
+          if (contactPage.hidden) {
+            runWithBrandLoading(() => renderContactPage(false));
+          }
+        } else {
+          runWithBrandLoading(restoreAccessView);
+        }
+      });
+
+      otherProblemButton.addEventListener("click", () => {
+        const willOpen = contactFormShell.hidden;
+        runWithBrandLoading(() => {
+          contactFormShell.hidden = !willOpen;
+          otherProblemButton.setAttribute("aria-expanded", String(willOpen));
+          if (willOpen) {
+            contactFormShell.scrollIntoView({
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                ? "auto"
+                : "smooth",
+              block: "start"
+            });
+            document.getElementById("support-account-email").focus({ preventScroll: true });
+          }
+        }, 350);
+      });
+
+      attachmentInput.addEventListener("change", () => {
+        addAttachments(attachmentInput.files);
+      });
+
+      attachmentDropzone.addEventListener("dragover", (event) => {
+        event.preventDefault();
+        attachmentDropzone.classList.add("is-dragging");
+      });
+
+      attachmentDropzone.addEventListener("dragleave", () => {
+        attachmentDropzone.classList.remove("is-dragging");
+      });
+
+      attachmentDropzone.addEventListener("drop", (event) => {
+        event.preventDefault();
+        attachmentDropzone.classList.remove("is-dragging");
+        addAttachments(event.dataTransfer.files);
+      });
+
+      supportForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!supportForm.reportValidity()) return;
+        setSupportStatus("supportNotSent");
+      });
+
+      window.setTimeout(() => {
+        accessLoading.hidden = true;
+        if (window.location.hash === "#contact") {
+          renderContactPage(false);
+        } else {
+          profilePanel.hidden = false;
+        }
+        document.documentElement.classList.remove("is-refreshing");
+      }, 1000);
+    </script>
+  </body>
+</html>

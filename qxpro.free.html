@@ -1,0 +1,2596 @@
+<!doctype html>
+<html lang="en" class="is-refreshing">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Submit an email and message for review.">
+    <title>QUOTEX PRO — Demo message form</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Arial, Helvetica, sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        --page: #1b1e2d;
+        --surface: #2b3040;
+        --raised: #3a4051;
+        --text: #f7f8fb;
+        --muted: #9da5b7;
+        --blue: #2997f4;
+        --green: #0caf61;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+        margin: 0;
+      }
+
+      body {
+        min-height: 100vh;
+        color: var(--text);
+        background:
+          radial-gradient(ellipse at 50% 62%, rgba(35, 91, 156, 0.19), transparent 46%),
+          var(--page);
+      }
+
+      button,
+      a {
+        font: inherit;
+      }
+
+      button {
+        color: inherit;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      .page-refresh-overlay {
+        position: fixed;
+        z-index: 1200;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: #1b1e2d;
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 220ms ease, visibility 0s linear 220ms;
+      }
+
+      html.is-refreshing .page-refresh-overlay {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition-delay: 0s;
+      }
+
+      html.is-refreshing,
+      html.is-refreshing body {
+        overflow: hidden;
+      }
+
+      .page-refresh-indicator {
+        display: grid;
+        place-items: center;
+      }
+
+      .brand-loader {
+        position: relative;
+        display: grid;
+        width: 104px;
+        height: 104px;
+        place-items: center;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(255, 255, 255, 0.82);
+      }
+
+      .page-refresh-spinner {
+        position: absolute;
+        inset: -3px;
+        border: 4px solid rgba(8, 118, 225, 0.13);
+        border-top-color: #0876e1;
+        border-right-color: #57b2ff;
+        border-radius: 50%;
+        box-shadow: 0 0 13px rgba(8, 118, 225, 0.2);
+        animation: page-refresh-spin 850ms linear infinite;
+      }
+
+      .page-refresh-logo {
+        position: relative;
+        width: 56px;
+        height: 56px;
+        object-fit: contain;
+        filter: brightness(0);
+        opacity: 1;
+      }
+
+      .screen-reader-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .site-header {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        width: min(100%, 1240px);
+        min-height: 88px;
+        align-items: center;
+        gap: 20px;
+        margin: 0 auto;
+        padding: 10px clamp(18px, 3vw, 32px);
+      }
+
+      .brand {
+        display: inline-flex;
+        width: 52px;
+        height: 52px;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        text-decoration: none;
+      }
+
+      .brand img {
+        display: block;
+        width: 46px;
+        height: 46px;
+        object-fit: contain;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: clamp(10px, 2.8vw, 22px);
+        margin-left: auto;
+      }
+
+      .header-button {
+        min-height: 48px;
+        padding: 0 clamp(16px, 2.8vw, 24px);
+        border: 0;
+        border-radius: 7px;
+        background: #2b3040;
+        font-size: clamp(15px, 2.5vw, 19px);
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .header-button--signup {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--green);
+        box-shadow: 0 7px 18px rgba(12, 175, 97, 0.2);
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .menu-toggle {
+        display: grid;
+        width: 46px;
+        height: 46px;
+        align-content: center;
+        gap: 7px;
+        padding: 7px;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+      }
+
+      .menu-toggle span {
+        display: block;
+        width: 100%;
+        height: 4px;
+        border-radius: 4px;
+        background: #fff;
+      }
+
+      .demo-menu-overlay {
+        position: fixed;
+        z-index: 1100;
+        inset: 0;
+        display: grid;
+        place-items: stretch;
+        padding: 0;
+        background: #1b1e2d;
+      }
+
+      .demo-menu-panel {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        flex-direction: column;
+        padding: 8px 10px 12px;
+        color: #fff;
+        background: #1b1e2d;
+      }
+
+      .demo-menu-header {
+        display: flex;
+        min-height: 40px;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .demo-menu-brand {
+        display: inline-flex;
+        width: 26px;
+        height: 28px;
+        align-items: center;
+        justify-content: center;
+        margin-right: auto;
+      }
+
+      .demo-menu-brand img {
+        display: block;
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+      }
+
+      .demo-menu-login,
+      .demo-menu-bottom-login,
+      .demo-menu-signup {
+        display: inline-flex;
+        min-height: 32px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 4px;
+        color: #fff;
+        background: #2b3040;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+
+      .demo-menu-signup {
+        background: var(--green);
+      }
+
+      .demo-menu-close {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        padding: 0;
+        border: 0;
+        color: #fff;
+        background: transparent;
+        font-size: 30px;
+        font-weight: 300;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      .demo-menu-links {
+        display: grid;
+        align-content: start;
+        justify-items: center;
+        gap: 13px;
+        margin-top: 20px;
+      }
+
+      .demo-menu-links a,
+      .demo-menu-links button {
+        display: inline-flex;
+        min-height: 43px;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 14px;
+        border: 0;
+        color: #f5f6fa;
+        background: transparent;
+        font-size: 12px;
+        font-weight: 700;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .demo-menu-links a:hover,
+      .demo-menu-links button:hover {
+        color: #8fc5ff;
+      }
+
+      .demo-menu-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: auto;
+      }
+
+      .demo-menu-bottom-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .demo-menu-language {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 4px;
+        border: 0;
+        color: #e7e9ef;
+        background: transparent;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .demo-menu-language svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      body.menu-open {
+        overflow: hidden;
+      }
+
+      main {
+        position: relative;
+        display: grid;
+        justify-items: center;
+        padding: clamp(20px, 4vw, 42px) 18px 48px;
+        overflow: hidden;
+      }
+
+      main::before,
+      main::after {
+        position: absolute;
+        z-index: 0;
+        right: -5%;
+        bottom: 12%;
+        left: -5%;
+        height: 170px;
+        border-top: 2px solid rgba(31, 126, 234, 0.2);
+        content: "";
+        pointer-events: none;
+        transform: skewY(-7deg);
+      }
+
+      main::after {
+        bottom: 6%;
+        border-color: rgba(105, 163, 98, 0.12);
+        transform: skewY(4deg);
+      }
+
+      .page-heading,
+      .auth-card,
+      .demo-footer {
+        position: relative;
+        z-index: 1;
+        width: min(100%, 615px);
+      }
+
+      .page-heading {
+        margin: 0 0 clamp(34px, 7vw, 58px);
+        font-size: clamp(29px, 5.8vw, 42px);
+        line-height: 1.16;
+        text-align: center;
+      }
+
+      .auth-card {
+        padding: clamp(20px, 4vw, 28px);
+        border-radius: 15px;
+        background: var(--surface);
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.18);
+      }
+
+      .auth-tabs {
+        display: flex;
+        width: min(100%, 398px);
+        min-height: 88px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin: 0 auto;
+        padding: 10px 14px;
+        border-radius: 8px;
+        background: var(--raised);
+      }
+
+      .auth-tab {
+        display: flex;
+        min-height: 66px;
+        flex: 1;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: inherit;
+        font-size: clamp(16px, 3.2vw, 22px);
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      .auth-tab.is-active {
+        background: #303649;
+      }
+
+      .demo-disclaimer {
+        margin: 20px 0 0;
+        color: #b9c9dc;
+        font-size: 13px;
+        line-height: 1.5;
+        text-align: center;
+      }
+
+      .divider {
+        height: 1px;
+        margin: clamp(28px, 5vw, 44px) 0 clamp(38px, 7vw, 61px);
+        border: 0;
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .mock-fields {
+        display: grid;
+        gap: clamp(28px, 5.5vw, 43px);
+      }
+
+      .mock-field {
+        position: relative;
+        min-height: 74px;
+        border: 1px solid #687187;
+        border-radius: 7px;
+        background: transparent;
+      }
+
+      .mock-field-label {
+        position: absolute;
+        top: -12px;
+        left: 18px;
+        padding: 0 6px;
+        color: var(--muted);
+        background: var(--surface);
+        font-size: 16px;
+      }
+
+      .account-options {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 30px 0 20px;
+      }
+
+      .remember-option {
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        color: #f1f2f6;
+        font-size: 16px;
+      }
+
+      .demo-check {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border-radius: 4px;
+        color: #0876e1;
+        background: #fff;
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .text-button {
+        padding: 4px 0;
+        border: 0;
+        color: #2997ff;
+        background: transparent;
+        font-size: 16px;
+        font-weight: 700;
+        text-align: end;
+        cursor: pointer;
+      }
+
+      .sign-in-button {
+        display: flex;
+        width: 100%;
+        min-height: 86px;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        border: 0;
+        border-radius: 8px;
+        color: #fff;
+        background: #2997f4;
+        box-shadow: 0 8px 18px rgba(24, 126, 220, 0.2);
+        font-size: clamp(20px, 3.8vw, 26px);
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .sign-in-arrow {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        place-items: center;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.25);
+        font-size: 25px;
+      }
+
+      .demo-status {
+        margin: 16px 0 0;
+        padding: 12px 14px;
+        border: 1px solid rgba(88, 178, 255, 0.3);
+        border-radius: 7px;
+        color: #d3eaff;
+        background: rgba(41, 151, 244, 0.11);
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .demo-status[hidden] {
+        display: none;
+      }
+
+      .signin-via {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin: clamp(48px, 8vw, 68px) 0 30px;
+        color: #929aae;
+        font-size: 18px;
+        white-space: nowrap;
+      }
+
+      .signin-via::before,
+      .signin-via::after {
+        height: 1px;
+        flex: 1;
+        background: rgba(255, 255, 255, 0.12);
+        content: "";
+      }
+
+      .provider-mock {
+        display: grid;
+        width: 110px;
+        height: 78px;
+        place-items: center;
+        margin: 0 auto;
+        border: 1px solid #697287;
+        border-radius: 18px;
+        background: conic-gradient(
+          from -45deg,
+          #4285f4 0deg 90deg,
+          #34a853 90deg 180deg,
+          #fbbc05 180deg 270deg,
+          #ea4335 270deg 360deg
+        );
+        background-clip: text;
+        color: transparent;
+        font-size: 37px;
+        font-weight: 700;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      .demo-footer {
+        margin-top: 22px;
+        color: #aeb7c9;
+        font-size: 12px;
+        letter-spacing: 0.09em;
+        text-align: center;
+        text-transform: uppercase;
+      }
+
+      @keyframes page-refresh-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      button:focus-visible,
+      a:focus-visible {
+        outline: 2px solid #79bdff;
+        outline-offset: 3px;
+      }
+
+      @media (max-width: 480px) {
+        .site-header {
+          min-height: 74px;
+          gap: 9px;
+        }
+
+        .brand,
+        .brand img {
+          width: 40px;
+          height: 40px;
+        }
+
+        .header-actions {
+          gap: 8px;
+        }
+
+        .header-button {
+          min-height: 42px;
+          padding: 0 12px;
+          font-size: 14px;
+        }
+
+        .menu-toggle {
+          width: 38px;
+          height: 42px;
+          padding: 7px 3px;
+        }
+
+        main {
+          padding: 24px 16px 36px;
+        }
+
+        .page-heading {
+          margin-bottom: 32px;
+        }
+
+        .auth-card {
+          padding: 20px 17px 24px;
+        }
+
+        .auth-tabs {
+          min-height: 70px;
+          padding: 7px 9px;
+        }
+
+        .auth-tab {
+          min-height: 54px;
+        }
+
+        .mock-field {
+          min-height: 66px;
+        }
+
+        .account-options {
+          gap: 8px;
+          margin-top: 25px;
+        }
+
+        .remember-option,
+        .text-button {
+          font-size: 13px;
+        }
+
+        .remember-option {
+          gap: 9px;
+        }
+
+        .demo-check {
+          width: 30px;
+          height: 30px;
+        }
+
+        .sign-in-button {
+          min-height: 72px;
+        }
+
+      }
+
+      body {
+        display: flex;
+        height: 100vh;
+        height: 100svh;
+        min-height: 0;
+        flex-direction: column;
+        justify-content: flex-start;
+        overflow: hidden;
+      }
+
+      .site-header {
+        height: clamp(54px, 8vh, 74px);
+        min-height: clamp(54px, 8vh, 74px);
+        flex: 0 0 clamp(54px, 8vh, 74px);
+      }
+
+      main {
+        height: calc(80vh - clamp(54px, 8vh, 74px));
+        height: calc(80svh - clamp(54px, 8vh, 74px));
+        min-height: 0;
+        flex: 0 0 calc(80vh - clamp(54px, 8vh, 74px));
+        flex-basis: calc(80svh - clamp(54px, 8vh, 74px));
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        padding: 6px 16px 0;
+        transform: translateY(5vh);
+      }
+
+      .page-heading {
+        margin: 0 0 8px;
+      }
+
+      .auth-card {
+        display: flex;
+        width: min(80vw, 615px);
+        height: 100%;
+        min-height: 0;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 14px clamp(14px, 3vw, 22px);
+      }
+
+      .demo-footer {
+        margin: 5px 0 0;
+      }
+
+      @media (max-height: 1100px) {
+        .page-heading {
+          font-size: clamp(22px, 5vw, 34px);
+          line-height: 1.1;
+        }
+
+        .auth-tabs {
+          min-height: 42px;
+          padding: 5px 8px;
+        }
+
+        .auth-tab {
+          min-height: 34px;
+          font-size: clamp(14px, 3vw, 18px);
+        }
+
+        .demo-disclaimer {
+          margin-top: 6px;
+          font-size: 10px;
+          line-height: 1.25;
+        }
+
+        .divider {
+          margin: 12px 0 16px;
+        }
+
+        .mock-fields {
+          gap: 16px;
+        }
+
+        .mock-field {
+          min-height: 44px;
+        }
+
+        .mock-field-label {
+          top: -9px;
+          font-size: 13px;
+        }
+
+        .account-options {
+          margin: 12px 0;
+        }
+
+        .remember-option,
+        .text-button {
+          font-size: 13px;
+        }
+
+        .demo-check {
+          width: 26px;
+          height: 26px;
+          font-size: 18px;
+        }
+
+        .sign-in-button {
+          min-height: 52px;
+          gap: 12px;
+          font-size: 19px;
+        }
+
+        .sign-in-arrow {
+          width: 30px;
+          height: 30px;
+          font-size: 21px;
+        }
+
+        .demo-status {
+          margin-top: 7px;
+          padding: 8px 10px;
+          font-size: 12px;
+        }
+
+        .signin-via {
+          gap: 10px;
+          margin: 12px 0 8px;
+          font-size: 14px;
+        }
+
+        .provider-mock {
+          width: 68px;
+          height: 44px;
+          border-radius: 12px;
+          font-size: 31px;
+        }
+
+        .demo-footer {
+          font-size: 10px;
+        }
+      }
+
+      @media (max-height: 720px) {
+        main {
+          padding-top: 3px;
+        }
+
+        .page-heading {
+          margin-bottom: 5px;
+          font-size: 20px;
+        }
+
+        .auth-card {
+          padding: 9px 12px;
+        }
+
+        .auth-tabs {
+          min-height: 34px;
+          padding: 3px 6px;
+        }
+
+        .auth-tab {
+          min-height: 28px;
+          font-size: 13px;
+        }
+
+        .demo-disclaimer {
+          margin-top: 4px;
+          font-size: 9px;
+        }
+
+        .divider {
+          margin: 7px 0 10px;
+        }
+
+        .mock-fields {
+          gap: 12px;
+        }
+
+        .mock-field {
+          min-height: 37px;
+        }
+
+        .account-options {
+          margin: 8px 0;
+        }
+
+        .remember-option,
+        .text-button {
+          font-size: 11px;
+        }
+
+        .demo-check {
+          width: 22px;
+          height: 22px;
+          font-size: 16px;
+        }
+
+        .sign-in-button {
+          min-height: 42px;
+          font-size: 16px;
+        }
+
+        .sign-in-arrow {
+          width: 25px;
+          height: 25px;
+          font-size: 18px;
+        }
+
+        .signin-via {
+          margin: 7px 0 5px;
+          font-size: 12px;
+        }
+
+        .provider-mock {
+          width: 56px;
+          height: 34px;
+          font-size: 26px;
+        }
+
+        .demo-footer {
+          margin-top: 3px;
+          font-size: 9px;
+        }
+      }
+
+      body {
+        display: flex;
+        height: auto;
+        min-height: 100vh;
+        min-height: 100svh;
+        flex-direction: column;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+
+      html {
+        scrollbar-width: none;
+      }
+
+      html::-webkit-scrollbar {
+        display: none;
+      }
+
+      .site-header {
+        height: 68px;
+        min-height: 68px;
+        flex: 0 0 68px;
+        padding: 6px clamp(14px, 3vw, 32px);
+      }
+
+      main {
+        display: flex;
+        height: auto;
+        min-height: calc(100svh - 68px);
+        flex: 0 0 auto;
+        flex-direction: column;
+        align-items: center;
+        padding: 24px 12px 0;
+        overflow: visible;
+        transform: none;
+      }
+
+      main::before,
+      main::after {
+        top: 430px;
+        right: 0;
+        bottom: auto;
+        left: 0;
+        height: 170px;
+      }
+
+      main::after {
+        top: 475px;
+      }
+
+      .page-heading {
+        width: 100%;
+        margin: 0 0 26px;
+        font-size: clamp(22px, 3vw, 32px);
+        line-height: 1.16;
+      }
+
+      .auth-card {
+        width: min(80vw, 615px);
+        height: auto;
+        min-height: 0;
+        flex: 0 0 auto;
+        padding: 22px 24px 18px;
+        border-radius: 9px;
+      }
+
+      .auth-tabs {
+        width: min(100%, 398px);
+        min-height: 58px;
+        padding: 6px 8px;
+        border-radius: 5px;
+      }
+
+      .auth-tab {
+        min-height: 42px;
+        font-size: 14px;
+      }
+
+      .divider {
+        margin: 18px 0 30px;
+      }
+
+      .mock-fields {
+        gap: 18px;
+      }
+
+      .mock-field {
+        height: 52px;
+        min-height: 0;
+        border-radius: 5px;
+      }
+
+      .mock-field-label {
+        top: -9px;
+        left: 8px;
+        font-size: 12px;
+        z-index: 1;
+      }
+
+      .mock-field-control {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        padding: 10px 12px 3px;
+        border: 0;
+        border-radius: inherit;
+        outline: 0;
+        color: var(--text);
+        background: transparent;
+        font: inherit;
+        font-size: 12px;
+      }
+
+      .mock-field:focus-within {
+        border-color: var(--blue);
+      }
+
+      .mock-field-control:focus-visible {
+        box-shadow: inset 0 0 0 1px var(--blue);
+      }
+
+      textarea.mock-field-control {
+        resize: none;
+        overflow: auto;
+        line-height: 1.25;
+      }
+
+      .account-options {
+        margin: 20px 0 14px;
+      }
+
+      .remember-option {
+        gap: 10px;
+        font-size: 13px;
+      }
+
+      .demo-check {
+        width: 24px;
+        height: 24px;
+        font-size: 17px;
+      }
+
+      .text-button {
+        display: inline-block;
+        font-size: 13px;
+        text-decoration: none;
+      }
+
+      .sign-in-button {
+        min-height: 56px;
+        border-radius: 5px;
+        font-size: 16px;
+      }
+
+      .sign-in-arrow {
+        width: 28px;
+        height: 28px;
+        font-size: 19px;
+      }
+
+      .signin-via {
+        margin: 26px 0 22px;
+        font-size: 16px;
+      }
+
+      .provider-mock {
+        width: 72px;
+        height: 48px;
+        border-radius: 10px;
+        font-size: 29px;
+      }
+
+      .demo-footer {
+        width: min(calc(100vw - 20px), 920px);
+        display: flex;
+        min-height: 360px;
+        flex: 0 0 auto;
+        flex-direction: column;
+        margin: 32px 0 0;
+        padding: 22px 19px 28px;
+        border-radius: 14px 14px 0 0;
+        color: #aeb7c9;
+        background: #151725;
+        font-size: 12px;
+        letter-spacing: 0;
+        text-align: start;
+        text-transform: none;
+      }
+
+      .footer-brand {
+        margin: 0;
+        color: #f7f8fb;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 20px;
+      }
+
+      .footer-preview {
+        position: relative;
+        isolation: isolate;
+        width: 70vw;
+        max-width: 1100px;
+        flex: 0 0 auto;
+        align-self: center;
+        margin: 10vh 0 20px;
+      }
+
+      .footer-preview::before,
+      .footer-preview::after {
+        position: absolute;
+        z-index: -1;
+        border-radius: 20px;
+        content: "";
+        pointer-events: none;
+      }
+
+      .footer-preview::before {
+        inset: -10%;
+        background:
+          radial-gradient(ellipse at 28% 42%, rgba(32, 209, 255, 0.72), transparent 58%),
+          radial-gradient(ellipse at 72% 58%, rgba(106, 90, 255, 0.68), transparent 60%);
+        filter: blur(24px);
+        opacity: 0.65;
+        animation: footer-preview-glow 5s ease-in-out infinite alternate;
+      }
+
+      .footer-preview::after {
+        inset: -4%;
+        background: conic-gradient(
+          from 0deg,
+          rgba(40, 200, 255, 0.55),
+          transparent 20%,
+          rgba(120, 84, 255, 0.45),
+          transparent 68%,
+          rgba(40, 200, 255, 0.55)
+        );
+        filter: blur(16px);
+        opacity: 0.4;
+        animation: footer-preview-glow-rotate 10s linear infinite;
+      }
+
+      .footer-preview img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 9px;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      }
+
+      .footer-tutorial-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: min(100%, 340px);
+        min-height: 52px;
+        align-self: center;
+        margin: 0 auto 32px;
+        padding: 12px 24px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 7px;
+        color: #fff;
+        background: #0caf61;
+        box-shadow: 0 8px 24px rgba(12, 175, 97, 0.2);
+        font: inherit;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+      }
+
+      .footer-tutorial-button:hover {
+        background: #0bbd67;
+        box-shadow: 0 10px 28px rgba(12, 175, 97, 0.32);
+        transform: translateY(-2px);
+      }
+
+      .footer-tutorial-button:active {
+        transform: translateY(0) scale(0.98);
+      }
+
+      .footer-tutorial-button svg {
+        width: 19px;
+        height: 19px;
+        flex: 0 0 auto;
+      }
+
+      .tutorial-screen[hidden] {
+        display: none !important;
+      }
+
+      .tutorial-screen {
+        position: fixed;
+        z-index: 3000;
+        inset: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: clamp(16px, 4vw, 42px);
+        color: #f4f7fb;
+        background:
+          radial-gradient(ellipse at 12% 8%, rgba(12, 175, 97, 0.15), transparent 36%),
+          radial-gradient(ellipse at 88% 28%, rgba(39, 114, 198, 0.14), transparent 34%),
+          #080d15;
+        animation: tutorial-screen-enter 240ms ease-out both;
+      }
+
+      .tutorial-content {
+        width: min(100%, 980px);
+        margin: 0 auto;
+      }
+
+      .tutorial-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: clamp(34px, 7vh, 68px);
+      }
+
+      .tutorial-toolbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .tutorial-control {
+        display: inline-flex;
+        min-height: 42px;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 9px 13px;
+        border: 1px solid rgba(186, 205, 229, 0.2);
+        border-radius: 8px;
+        color: #e7eef8;
+        background: rgba(18, 27, 40, 0.78);
+        font: inherit;
+        font-size: 13px;
+        font-weight: 650;
+        cursor: pointer;
+        transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+      }
+
+      .tutorial-control:hover {
+        border-color: rgba(37, 211, 125, 0.65);
+        background: rgba(25, 41, 52, 0.95);
+        transform: translateY(-1px);
+      }
+
+      .tutorial-control svg {
+        width: 18px;
+        height: 18px;
+        flex: 0 0 auto;
+      }
+
+      .tutorial-language-code {
+        color: #57e49a;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+      }
+
+      .tutorial-heading {
+        max-width: 780px;
+        margin: 0 auto 36px;
+        text-align: center;
+      }
+
+      .tutorial-eyebrow {
+        margin: 0 0 12px;
+        color: #54e092;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .tutorial-heading h1 {
+        margin: 0;
+        color: #fff;
+        font-size: clamp(27px, 5vw, 46px);
+        font-weight: 800;
+        letter-spacing: -0.035em;
+        line-height: 1.12;
+        text-wrap: balance;
+      }
+
+      .tutorial-subtitle {
+        max-width: 700px;
+        margin: 17px auto 0;
+        color: #b8c5d6;
+        font-size: clamp(14px, 1.8vw, 16px);
+        line-height: 1.75;
+      }
+
+      .tutorial-card-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .tutorial-card {
+        position: relative;
+        display: grid;
+        grid-template-columns: 46px minmax(0, 1fr);
+        gap: 15px;
+        min-height: 178px;
+        padding: clamp(18px, 3vw, 25px);
+        overflow: hidden;
+        border: 1px solid rgba(177, 200, 228, 0.13);
+        border-radius: 14px;
+        background: linear-gradient(145deg, rgba(22, 33, 48, 0.91), rgba(13, 20, 31, 0.84));
+        box-shadow: inset 0 1px rgba(255, 255, 255, 0.035), 0 14px 36px rgba(0, 0, 0, 0.16);
+        backdrop-filter: blur(14px);
+        animation: tutorial-card-enter 420ms ease both;
+      }
+
+      .tutorial-card:nth-child(2) { animation-delay: 45ms; }
+      .tutorial-card:nth-child(3) { animation-delay: 90ms; }
+      .tutorial-card:nth-child(4) { animation-delay: 135ms; }
+
+      .tutorial-card::before {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 2px;
+        background: linear-gradient(180deg, #40e68a, rgba(64, 230, 138, 0));
+        content: "";
+        opacity: 0.8;
+      }
+
+      .tutorial-card-icon {
+        display: grid;
+        width: 44px;
+        height: 44px;
+        place-items: center;
+        border: 1px solid rgba(57, 224, 132, 0.25);
+        border-radius: 12px;
+        color: #54e092;
+        background: rgba(27, 181, 100, 0.1);
+      }
+
+      .tutorial-card-icon svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      .tutorial-card-number {
+        display: block;
+        margin: 1px 0 7px;
+        color: #57e49a;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+      }
+
+      .tutorial-card h2 {
+        margin: 0;
+        color: #f5f8fc;
+        font-size: 15px;
+        font-weight: 750;
+        line-height: 1.4;
+      }
+
+      .tutorial-card p {
+        margin: 10px 0 0;
+        color: #b4c0d0;
+        font-size: 13px;
+        line-height: 1.7;
+      }
+
+      .tutorial-login-button {
+        display: inline-flex;
+        min-height: 58px;
+        align-items: center;
+        justify-content: center;
+        gap: 11px;
+        width: min(100%, 420px);
+        margin: 30px auto 4px;
+        padding: 14px 28px;
+        border: 1px solid rgba(182, 255, 216, 0.3);
+        border-radius: 9px;
+        color: #fff;
+        background: linear-gradient(135deg, #11ae60, #07834a);
+        box-shadow: 0 0 0 1px rgba(20, 206, 110, 0.08), 0 10px 30px rgba(11, 177, 96, 0.22);
+        font: inherit;
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+        transition: box-shadow 180ms ease, filter 180ms ease, transform 180ms ease;
+      }
+
+      .tutorial-actions {
+        display: flex;
+        justify-content: center;
+        padding-bottom: 12px;
+      }
+
+      .tutorial-login-button:hover {
+        filter: brightness(1.1);
+        box-shadow: 0 0 24px rgba(20, 206, 110, 0.28), 0 12px 34px rgba(11, 177, 96, 0.28);
+        transform: translateY(-2px);
+      }
+
+      .tutorial-login-button:active {
+        transform: translateY(0) scale(0.985);
+      }
+
+      .tutorial-login-button svg {
+        width: 21px;
+        height: 21px;
+      }
+
+      body.tutorial-open {
+        overflow: hidden;
+      }
+
+      @keyframes tutorial-screen-enter {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      @keyframes tutorial-card-enter {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @media (max-width: 680px) {
+        .footer-tutorial-button {
+          width: 100%;
+          max-width: 420px;
+        }
+
+        .tutorial-screen {
+          padding: 14px 16px 24px;
+        }
+
+        .tutorial-toolbar {
+          margin-bottom: 34px;
+        }
+
+        .tutorial-card-grid {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 12px;
+        }
+
+        .tutorial-card {
+          min-height: 0;
+          padding: 18px;
+        }
+
+        .tutorial-login-button {
+          width: 100%;
+          margin-top: 22px;
+        }
+      }
+
+      @media (max-width: 380px) {
+        .tutorial-control {
+          min-height: 40px;
+          gap: 6px;
+          padding: 8px 10px;
+          font-size: 12px;
+        }
+
+        .tutorial-toolbar-actions {
+          gap: 7px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .tutorial-screen,
+        .tutorial-card,
+        .footer-tutorial-button,
+        .tutorial-control,
+        .tutorial-login-button {
+          animation: none;
+          transition: none;
+        }
+      }
+
+      .footer-faq {
+        display: grid;
+        justify-items: start;
+        gap: 14px;
+        margin-top: 28px;
+        color: #91b0e9;
+        font-size: 12px;
+        line-height: 15px;
+      }
+
+      .footer-preview + .footer-faq {
+        margin-top: 0;
+      }
+
+      @keyframes footer-preview-glow {
+        from {
+          opacity: 0.38;
+          transform: scale(0.96);
+        }
+
+        to {
+          opacity: 0.85;
+          transform: scale(1.04);
+        }
+      }
+
+      @keyframes footer-preview-glow-rotate {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .footer-preview,
+        .footer-preview::before,
+        .footer-preview::after {
+          animation: none;
+          will-change: auto;
+        }
+      }
+
+      .footer-faq-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 3px;
+        color: #f1f3f8;
+        font-weight: 700;
+      }
+
+      .footer-faq a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .footer-faq a:hover {
+        color: #c7d9ff;
+      }
+
+      .footer-bonus-disabled {
+        padding: 0;
+        border: 0;
+        color: #91b0e9;
+        background: transparent;
+        font: inherit;
+        text-align: start;
+        cursor: pointer;
+      }
+
+      .footer-bonus-disabled:hover {
+        color: #c7d9ff;
+      }
+
+      .footer-bonus-disabled:focus-visible {
+        outline: 2px solid #69b4ff;
+        outline-offset: 3px;
+      }
+
+      .footer-faq-chevron {
+        font-size: 18px;
+        font-weight: 400;
+        line-height: 12px;
+      }
+
+      .footer-legal {
+        display: grid;
+        gap: 3px;
+        margin: auto 0 0;
+        padding-top: 22px;
+        color: #788196;
+        font-size: 10px;
+        letter-spacing: 0;
+        line-height: 1.5;
+        text-align: start;
+        text-transform: none;
+      }
+
+      @media (max-width: 480px) {
+        .site-header {
+          height: 42px;
+          min-height: 42px;
+          flex-basis: 42px;
+          gap: 8px;
+          padding: 3px 15px 3px 9px;
+        }
+
+        .brand,
+        .brand {
+          width: 24px;
+          height: 24px;
+        }
+
+        .brand img {
+          width: 32px;
+          height: 32px;
+        }
+
+        .header-actions {
+          gap: 10px;
+        }
+
+        .header-button {
+          min-height: 31px;
+          padding: 0 9.5px;
+          border-radius: 4px;
+          font-size: 11px;
+        }
+
+        .menu-toggle {
+          width: 20px;
+          height: 24px;
+          gap: 5px;
+          margin-left: 14px;
+          padding: 2px 0;
+        }
+
+        .menu-toggle span {
+          height: 2px;
+          border-radius: 2px;
+        }
+
+        main {
+          min-height: calc(100svh - 42px);
+          padding: 22px 10px 0;
+        }
+
+        main::before {
+          top: 320px;
+        }
+
+        main::after {
+          top: 365px;
+        }
+
+        main::before,
+        main::after {
+          right: 0;
+          left: 0;
+        }
+
+        .page-heading {
+          margin-bottom: 24px;
+          font-size: 18px;
+          line-height: 23px;
+        }
+
+        .auth-card {
+          padding: 13px 13px 15px;
+          border-radius: 6px;
+          box-shadow: none;
+        }
+
+        .auth-tabs {
+          width: 185px;
+          min-height: 41px;
+          gap: 4px;
+          padding: 5px 6px;
+          border-radius: 4px;
+        }
+
+        .auth-tab {
+          min-height: 28px;
+          font-size: 11px;
+        }
+
+        .auth-tab:first-child {
+          flex: 0 0 40%;
+        }
+
+        .auth-tab:last-child {
+          flex: 1;
+        }
+
+        .divider {
+          margin: 19px 0 34px;
+        }
+
+        .mock-fields {
+          gap: 19px;
+        }
+
+        .mock-field {
+          height: 34px;
+          min-height: 0;
+          border-radius: 4px;
+        }
+
+        .mock-field-label {
+          top: -7px;
+          left: 6px;
+          padding: 0 4px;
+          font-size: 9px;
+        }
+
+        .account-options {
+          gap: 8px;
+          margin: 17px 0 10px;
+        }
+
+        .remember-option {
+          gap: 9px;
+          font-size: 9px;
+          white-space: nowrap;
+        }
+
+        .demo-check {
+          width: 19px;
+          height: 19px;
+          border-radius: 2px;
+          font-size: 14px;
+        }
+
+        .text-button {
+          font-size: 9px;
+          white-space: nowrap;
+        }
+
+        .sign-in-button {
+          min-height: 51px;
+          gap: 8px;
+          border-radius: 4px;
+          font-size: 12px;
+        }
+
+        .sign-in-arrow {
+          width: 19px;
+          height: 19px;
+          font-size: 13px;
+        }
+
+        .signin-via {
+          gap: 12px;
+          margin: 32px 0 30px;
+          font-size: 13px;
+          line-height: 16px;
+        }
+
+        .provider-mock {
+          width: 63px;
+          height: 38px;
+          border-radius: 8px;
+          font-size: 26px;
+        }
+
+        .demo-footer {
+          min-height: 360px;
+          margin-top: 32px;
+          padding: 23px 19px 28px;
+        }
+      }
+
+      body.account-panel-open {
+        overflow: hidden;
+      }
+
+      .provider-mock {
+        width: 80px;
+        height: 38px;
+        border: 1px solid #697287;
+        border-radius: 11px;
+        background: #2b3140;
+        cursor: pointer;
+      }
+
+      .provider-mock svg {
+        display: block;
+        width: 24px;
+        height: 24px;
+      }
+
+      .account-unavailable-overlay {
+        position: fixed;
+        z-index: 20;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background: rgba(5, 8, 14, 0.78);
+      }
+
+      .account-unavailable-overlay[hidden] {
+        display: none;
+      }
+
+      .account-unavailable-panel {
+        position: relative;
+        width: min(100%, 860px);
+        max-height: min(680px, calc(100vh - 40px));
+        overflow-y: auto;
+        padding: clamp(28px, 6vw, 58px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 22px;
+        background: #171b25;
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+      }
+
+      .account-panel-close {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        display: grid;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 50%;
+        color: #eef3fb;
+        background: rgba(255, 255, 255, 0.06);
+        font-size: 27px;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      .account-panel-brand {
+        margin-bottom: 42px;
+        color: #aeb7c9;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+      }
+
+      .account-panel-content {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        align-items: center;
+        gap: clamp(28px, 6vw, 68px);
+      }
+
+      .account-panel-intro h2 {
+        margin: 0 0 14px;
+        font-size: clamp(27px, 4vw, 40px);
+        line-height: 1.15;
+      }
+
+      .account-panel-intro p {
+        margin: 0;
+        color: #c1c9d8;
+        font-size: 16px;
+        line-height: 1.6;
+      }
+
+      .account-service-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 17px;
+        padding: 24px;
+        border: 1px solid rgba(255, 196, 99, 0.28);
+        border-radius: 14px;
+        background: rgba(255, 196, 99, 0.07);
+      }
+
+      .account-service-icon {
+        display: grid;
+        width: 38px;
+        height: 38px;
+        flex: 0 0 auto;
+        place-items: center;
+        border-radius: 50%;
+        color: #241a0b;
+        background: #ffc463;
+        font-size: 22px;
+        font-weight: 800;
+      }
+
+      .account-service-notice h3 {
+        margin: 1px 0 8px;
+        font-size: 18px;
+        line-height: 1.35;
+      }
+
+      .account-service-notice p {
+        margin: 0;
+        color: #c1c9d8;
+        font-size: 15px;
+        line-height: 1.55;
+      }
+
+      [dir="rtl"] .account-panel-close {
+        right: auto;
+        left: 16px;
+      }
+
+      @media (max-width: 560px) {
+        .account-unavailable-overlay {
+          padding: 12px;
+        }
+
+        .account-unavailable-panel {
+          max-height: calc(100vh - 24px);
+          padding: 56px 22px 24px;
+          border-radius: 17px;
+        }
+
+        .account-panel-close {
+          top: 10px;
+          right: 10px;
+        }
+
+        .account-panel-brand {
+          margin-bottom: 28px;
+        }
+
+        .account-panel-content {
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+
+        .account-service-notice {
+          gap: 13px;
+          padding: 18px;
+        }
+      }
+      .sign-in-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+      .mock-field.is-error,
+      .mock-field.is-error:focus-within {
+        border-color: #ff5555;
+        box-shadow: 0 0 0 1px rgba(255, 85, 85, 0.28);
+      }
+
+      .mock-field.is-error .mock-field-control:focus-visible {
+        box-shadow: inset 0 0 0 1px #ff5555;
+      }
+
+    </style>
+  </head>
+  <body>
+    <div class="page-refresh-overlay">
+      <div class="page-refresh-indicator">
+        <span class="brand-loader" aria-hidden="true">
+          <span class="page-refresh-spinner"></span>
+          <img class="page-refresh-logo" src="./brand_logo_transparent-DS0yQ0ca.png" alt="">
+        </span>
+        <span class="screen-reader-only" role="status" aria-live="polite" data-i18n="loadingPage">Loading page</span>
+      </div>
+    </div>
+    <header class="site-header">
+      <a class="brand" href="./index.html#home" aria-label="QUOTEX PRO home" data-i18n-aria="brandHome">
+        <img src="./brand_logo_transparent-DS0yQ0ca.png" alt="">
+      </a>
+      <div class="header-actions">
+        <button class="header-button" type="button" data-demo-message="demoAction" data-i18n="login">Log in</button>
+        <a class="header-button header-button--signup" href="https://broker-qx.pro/sign-up/?lid=1309384" data-i18n="signup">Sign up</a>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="demo-menu" data-i18n-aria="openMenu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+    <div class="demo-menu-overlay" id="demo-menu" hidden>
+      <section class="demo-menu-panel" role="dialog" aria-modal="true" aria-label="Main menu" data-i18n-aria="menuDialog">
+        <div class="demo-menu-header">
+          <a class="demo-menu-brand" href="./index.html#home" aria-label="QUOTEX PRO home" data-i18n-aria="brandHome">
+            <img src="./brand_logo_transparent-DS0yQ0ca.png" alt="">
+          </a>
+          <button class="demo-menu-login" type="button" data-demo-message="demoAction" data-i18n="login">Log in</button>
+          <button class="demo-menu-close" id="demo-menu-close" type="button" aria-label="Close menu" data-i18n-aria="closeMenu"><span aria-hidden="true">×</span></button>
+        </div>
+        <nav class="demo-menu-links" aria-label="Menu" data-i18n-aria="menuNavigation">
+          <a href="./license-access.html" data-i18n="demoAccount">Demo account</a>
+          <button type="button" data-demo-message="menuItemUnavailable" data-i18n="aboutUs">About us</button>
+          <button type="button" data-demo-message="menuItemUnavailable" data-i18n="faq">FAQ</button>
+          <button type="button" data-demo-message="menuItemUnavailable" data-i18n="blog">Blog</button>
+        </nav>
+        <div class="demo-menu-bottom">
+          <div class="demo-menu-bottom-actions">
+            <button class="demo-menu-bottom-login" type="button" data-demo-message="demoAction" data-i18n="login">Log in</button>
+            <a class="demo-menu-signup" href="https://broker-qx.pro/sign-up/?lid=1309384" data-i18n="signup">Sign up</a>
+          </div>
+          <button class="demo-menu-language" id="menu-language-button" type="button" aria-label="Change language" data-i18n-aria="changeLanguage">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"></circle>
+              <path d="M2.5 10h15M10 2c2.1 2.1 2.8 5 2.8 8s-.7 5.9-2.8 8M10 2c-2.1 2.1-2.8 5-2.8 8s.7 5.9 2.8 8" stroke="currentColor" stroke-width="1.2"></path>
+            </svg>
+            <span id="menu-language-code">EN</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <main>
+      <h1 class="page-heading" data-i18n="heading">Connect Your Account</h1>
+      <section class="auth-card" aria-labelledby="auth-heading">
+        <h2 class="screen-reader-only" id="auth-heading" data-i18n="heading">Connect Your Account</h2>
+        <div class="auth-tabs" role="group" aria-label="Demo sign in options" data-i18n-aria="signInOptions">
+          <span class="auth-tab is-active" aria-current="page" data-i18n="tabLogin">Login</span>
+          <a class="auth-tab" href="https://broker-qx.pro/sign-up/?lid=1309384" data-i18n="tabRegistration">Registration</a>
+        </div>
+        <p class="demo-disclaimer" id="demo-notice" data-i18n="demoNotice"></p>
+        <hr class="divider">
+        <div class="mock-fields" id="message-form" role="group" aria-label="Message form" data-i18n-aria="messageForm" aria-describedby="demo-notice">
+          <div class="mock-field">
+            <label class="mock-field-label" for="message-email" data-i18n="email">Email</label>
+            <input class="mock-field-control" id="message-email" name="email" type="email" autocomplete="email" required>
+          </div>
+          <div class="mock-field">
+            <label class="mock-field-label" for="message-text" data-i18n="message">Message</label>
+            <textarea class="mock-field-control" id="message-text" name="message" rows="1" required></textarea>
+          </div>
+        </div>
+        <div class="account-options">
+          <span class="remember-option">
+            <span class="demo-check" aria-hidden="true">✓</span>
+            <span data-i18n="remember">Remember me</span>
+          </span>
+          <a class="text-button" href="./license-access.html#contact" data-i18n="contactUsNow">Contact with us</a>
+        </div>
+        <button class="sign-in-button" id="submit-message" type="button">
+          <span data-i18n="submit">Submit</span>
+          <span class="sign-in-arrow" aria-hidden="true">→</span>
+        </button>
+        <p class="demo-status" id="demo-status" role="status" aria-live="polite" hidden></p>
+        <div class="signin-via"><span data-i18n="signInVia">Sign in via</span></div>
+        <button class="provider-mock" id="account-signin-button" type="button" aria-expanded="false" aria-controls="account-signin-panel" aria-label="Open account sign-in status" data-i18n-aria="openAccountPanel">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11c-.5 2.5-2 4.7-4.2 6.1v5.1h6.8c4-3.7 6-8.9 6-14.9Z"></path>
+            <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.8-5.1c-1.9 1.3-4.1 2-6.7 2-5.2 0-9.6-3.5-11.2-8.2H5.8v5.2C9.2 39.5 16 44 24 44Z"></path>
+            <path fill="#FBBC05" d="M12.8 27.8a12 12 0 0 1 0-7.6V15H5.8a20 20 0 0 0 0 18Z"></path>
+            <path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6 29.5 4 24 4 16 4 9.2 8.5 5.8 15l7 5.2c1.6-4.7 6-8.1 11.2-8.1Z"></path>
+          </svg>
+        </button>
+      </section>
+      <div class="account-unavailable-overlay" id="account-signin-panel" hidden>
+        <section class="account-unavailable-panel" role="dialog" aria-modal="true" aria-labelledby="account-panel-title" aria-describedby="account-panel-description">
+          <button class="account-panel-close" id="account-signin-close" type="button" aria-label="Close account sign-in status" data-i18n-aria="closeAccountPanel"><span aria-hidden="true">×</span></button>
+          <div class="account-panel-brand">QUOTEX PRO</div>
+          <div class="account-panel-content">
+            <div class="account-panel-intro">
+              <h2 id="account-panel-title" data-i18n="accountPanelTitle">Account sign-in</h2>
+              <p data-i18n="accountPanelIntro">To continue to QUOTEX PRO</p>
+            </div>
+            <div class="account-service-notice" role="status" aria-live="polite">
+              <span class="account-service-icon" aria-hidden="true">!</span>
+              <div>
+                <h3 data-i18n="accountUnavailable">Account sign-in is temporarily unavailable</h3>
+                <p id="account-panel-description" data-i18n="accountUpdateMessage">We're updating this service. Please try again later.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <footer class="demo-footer" aria-label="QUOTEX information" data-i18n-aria="footerInformation">
+        <h2 class="footer-brand">QUOTEX PRO</h2>
+        <figure class="footer-preview">
+          <img
+            src="./footer-dashboard.png"
+            alt="Trading platform dashboard with a candlestick chart"
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+        <button
+          class="footer-tutorial-button"
+          id="tutorial-open-button"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="tutorial-screen"
+          aria-expanded="false"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M5 4.75A2.75 2.75 0 0 1 7.75 2H20v17H7.75A2.75 2.75 0 0 0 5 21.75v-17Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+            <path d="M5 18.5A2.5 2.5 0 0 1 7.5 16H20M9 7h7M9 10.5h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+          <span data-i18n="tutorialButton">Tutorial</span>
+        </button>
+        <div class="footer-faq">
+          <strong class="footer-faq-title">
+            <span data-i18n="footerMore">MORE</span>
+            <span class="footer-faq-chevron" aria-hidden="true">›</span>
+          </strong>
+          <a href="https://market-qx.info/en/faq/" data-i18n="generalQuestions">General questions</a>
+          <button class="footer-bonus-disabled" type="button" data-i18n="getBonus">Get a bonus</button>
+          <a href="./license-access.html#contact" data-i18n="contactUs">Contact us</a>
+        </div>
+        <div class="footer-legal">
+          <span data-i18n="domainOwnership">ON SPOT GROUP LLC is the owner of the market-qx.pro domain.</span>
+          <span data-i18n="copyrightNotice">Copyright © 2027 Quotex. All rights reserved</span>
+        </div>
+      </footer>
+      <section
+        class="tutorial-screen"
+        id="tutorial-screen"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tutorial-title"
+        hidden
+      >
+        <div class="tutorial-content">
+          <div class="tutorial-toolbar">
+            <button class="tutorial-control" id="tutorial-close-button" type="button" aria-label="Back to trading page" data-i18n-aria="tutorialClose">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="m14.5 5-7 7 7 7M8 12h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span data-i18n="tutorialBack">Back</span>
+            </button>
+            <div class="tutorial-toolbar-actions">
+              <button class="tutorial-control" id="tutorial-language-button" type="button" aria-label="Change language" data-i18n-aria="changeLanguage">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+                  <path d="M3.5 12h17M12 3c2.4 2.4 3.6 5.4 3.6 9s-1.2 6.6-3.6 9c-2.4-2.4-3.6-5.4-3.6-9S9.6 5.4 12 3Z" stroke="currentColor" stroke-width="1.5" />
+                </svg>
+                <span class="tutorial-language-code" id="tutorial-language-code">EN</span>
+              </button>
+              <button class="tutorial-control" id="tutorial-close-icon" type="button" aria-label="Close tutorial" data-i18n-aria="tutorialClose">
+                <span aria-hidden="true">×</span>
+              </button>
+            </div>
+          </div>
+          <header class="tutorial-heading">
+            <p class="tutorial-eyebrow" data-i18n="tutorialEyebrow">AI SIGNALS • QUICK GUIDE</p>
+            <h1 id="tutorial-title" data-i18n="tutorialTitle">HOW TO GET FREE AI INDICATOR SIGNALS</h1>
+            <p class="tutorial-subtitle" data-i18n="tutorialSubtitle">Learn how to connect the indicator to your account and receive free AI-powered trading signals. Follow the simple step-by-step tutorial below.</p>
+          </header>
+          <div class="tutorial-card-grid">
+            <article class="tutorial-card">
+              <div class="tutorial-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 3 19 6v5c0 4.6-2.9 8.3-7 10-4.1-1.7-7-5.4-7-10V6l7-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+                  <path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <div>
+                <span class="tutorial-card-number">01</span>
+                <h2 data-i18n="tutorialStep1Title">LOG IN TO YOUR ACCOUNT</h2>
+                <p data-i18n="tutorialStep1Text">Scroll to the bottom of this screen and locate the LOGIN button. Click the button to log in to your trading account first.</p>
+              </div>
+            </article>
+            <article class="tutorial-card">
+              <div class="tutorial-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M9.5 14.5 14.5 9.5M8 16l-1.5 1.5a3.54 3.54 0 0 1-5-5L6 8a3.54 3.54 0 0 1 5 0M16 8l1.5-1.5a3.54 3.54 0 0 1 5 5L18 16a3.54 3.54 0 0 1-5 0" transform="translate(2 2) scale(.83)" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div>
+                <span class="tutorial-card-number">02</span>
+                <h2 data-i18n="tutorialStep2Title">CONNECT YOUR ACCOUNT</h2>
+                <p data-i18n="tutorialStep2Text">After successfully logging in, if your account has an active real-money balance, the indicator connection will automatically become available, provided your account meets the connection requirements.</p>
+              </div>
+            </article>
+            <article class="tutorial-card">
+              <div class="tutorial-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.7" />
+                  <path d="M3 10h18M7 15h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+                  <path d="m16 13 .7 1.4 1.6.2-1.2 1.1.3 1.6-1.4-.8-1.4.8.3-1.6-1.2-1.1 1.6-.2L16 13Z" fill="currentColor" />
+                </svg>
+              </div>
+              <div>
+                <span class="tutorial-card-number">03</span>
+                <h2 data-i18n="tutorialStep3Title">ACTIVATE YOUR ACCOUNT</h2>
+                <p data-i18n="tutorialStep3Text">If your account does not have an active real-money balance, the Deposit option may appear. Follow the platform's account activation requirements if applicable. Please review all deposit conditions before making a deposit.</p>
+              </div>
+            </article>
+            <article class="tutorial-card">
+              <div class="tutorial-card-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4 13v-1a8 8 0 0 1 16 0v1M4 13h3v6H6a2 2 0 0 1-2-2v-4ZM20 13h-3v6h1a2 2 0 0 0 2-2v-4ZM17 19a5 5 0 0 1-5 3h-1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <div>
+                <span class="tutorial-card-number">04</span>
+                <h2 data-i18n="tutorialStep4Title">NEED HELP? CONTACT SUPPORT</h2>
+                <p data-i18n="tutorialStep4Text">If you cannot log in or experience any connection issues, contact our support team directly. Our support team will assist you with troubleshooting and resolving your connection problems.</p>
+              </div>
+            </article>
+          </div>
+          <div class="tutorial-actions">
+            <button class="tutorial-login-button" id="tutorial-login-button" type="button">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M10 17v-2a3 3 0 0 1 3-3h4M14 8l4 4-4 4M18 12H9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+              <span data-i18n="tutorialLogin">LOGIN</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script>
+      const LANGUAGE_STORAGE_KEY = "quotexLanguage";
+      const messages = {
+        en: {
+          title: "QUOTEX PRO — Demo message form",
+          loadingPage: "Loading page",
+          brandHome: "QUOTEX PRO home",
+          demoNavigation: "Demo navigation",
+          footerInformation: "QUOTEX information",
+          tutorialButton: "Tutorial",
+          tutorialClose: "Return to the trading page",
+          tutorialBack: "Back",
+          tutorialEyebrow: "AI SIGNALS • QUICK GUIDE",
+          tutorialTitle: "HOW TO GET FREE AI INDICATOR SIGNALS",
+          tutorialSubtitle: "Learn how to connect the indicator to your account and receive free AI-powered trading signals. Follow the simple step-by-step tutorial below.",
+          tutorialStep1Title: "LOG IN TO YOUR ACCOUNT",
+          tutorialStep1Text: "Scroll to the bottom of this screen and locate the LOGIN button. Click the button to log in to your trading account first.",
+          tutorialStep2Title: "CONNECT YOUR ACCOUNT",
+          tutorialStep2Text: "After successfully logging in, if your account has an active real-money balance, the indicator connection will automatically become available, provided your account meets the connection requirements.",
+          tutorialStep3Title: "ACTIVATE YOUR ACCOUNT",
+          tutorialStep3Text: "If your account does not have an active real-money balance, the Deposit option may appear. Follow the platform's account activation requirements if applicable. Please review all deposit conditions before making a deposit.",
+          tutorialStep4Title: "NEED HELP? CONTACT SUPPORT",
+          tutorialStep4Text: "If you cannot log in or experience any connection issues, contact our support team directly. Our support team will assist you with troubleshooting and resolving your connection problems.",
+          tutorialLogin: "LOGIN",
+          footerMore: "MORE",
+          generalQuestions: "General questions",
+          getBonus: "Get a bonus",
+          bonusUnavailable: "Get a bonus (currently unavailable)",
+          domainOwnership: "ON SPOT GROUP LLC is the owner of the market-qx.pro domain.",
+          copyrightNotice: "Copyright © 2027 Quotex. All rights reserved",
+          signInOptions: "Demo sign in options",
+          messageForm: "Message form",
+          accountPanelTitle: "Account sign-in",
+          accountPanelIntro: "To continue to QUOTEX PRO",
+          accountUnavailable: "Account sign-in is temporarily unavailable",
+          accountUpdateMessage: "We're updating this service. Please try again later.",
+          openAccountPanel: "Open account sign-in status",
+          closeAccountPanel: "Close account sign-in status",
+          menuDialog: "Main menu",
+          menuNavigation: "Main navigation",
+          changeLanguage: "Change language",
+          openMenu: "Open menu",
+          closeMenu: "Close menu",
+          login: "Log in",
+          signup: "Sign up",
+          home: "Home",
+          profile: "Personal information",
+          contactUs: "Contact us",
+          demoAccount: "Demo account",
+          aboutUs: "About us",
+          faq: "FAQ",
+          blog: "Blog",
+          menuItemUnavailable: "This section is not connected in this demo.",
+          heading: "Connect Your Account",
+          tabLogin: "Login",
+          tabRegistration: "Registration",
+          demoNotice: "",
+          email: "Email",
+          message: "Password",
+          remember: "Remember me",
+          contactUsNow: "Forgot your password?",
+          submit: "Sign In",
+          signInVia: "Sign in via",
+          demoInterface: "Demo interface",
+          demoAction: "Demo preview only — no authentication was performed and no account was accessed.",
+          registrationUnavailable: "Registration is not available in this demo.",
+        },
+        bn: {
+          title: "QUOTEX PRO — ডেমো বার্তা ফর্ম",
+          loadingPage: "পৃষ্ঠা লোড হচ্ছে",
+          brandHome: "QUOTEX PRO হোম",
+          demoNavigation: "ডেমো নেভিগেশন",
+          footerInformation: "QUOTEX তথ্য",
+          tutorialButton: "টিউটোরিয়াল",
+          tutorialClose: "ট্রেডিং পেজে ফিরে যান",
+          tutorialBack: "ফিরে যান",
+          tutorialEyebrow: "AI সিগন্যাল • সংক্ষিপ্ত নির্দেশিকা",
+          tutorialTitle: "বিনামূল্যে AI ইন্ডিকেটর সিগন্যাল পাবেন যেভাবে",
+          tutorialSubtitle: "ইন্ডিকেটরটি আপনার অ্যাকাউন্টের সঙ্গে যুক্ত করে বিনামূল্যে AI-চালিত ট্রেডিং সিগন্যাল পেতে শিখুন। নিচের সহজ ধাপগুলো অনুসরণ করুন।",
+          tutorialStep1Title: "আপনার অ্যাকাউন্টে লগ ইন করুন",
+          tutorialStep1Text: "এই স্ক্রিনের নিচে যান এবং LOGIN বোতামটি খুঁজুন। প্রথমে ট্রেডিং অ্যাকাউন্টে লগ ইন করতে বোতামটিতে ক্লিক করুন।",
+          tutorialStep2Title: "আপনার অ্যাকাউন্ট সংযুক্ত করুন",
+          tutorialStep2Text: "সফলভাবে লগ ইন করার পর, আপনার অ্যাকাউন্টে সক্রিয় আসল অর্থের ব্যালেন্স থাকলে এবং সংযোগের শর্ত পূরণ হলে ইন্ডিকেটর সংযোগ স্বয়ংক্রিয়ভাবে উপলভ্য হবে।",
+          tutorialStep3Title: "আপনার অ্যাকাউন্ট সক্রিয় করুন",
+          tutorialStep3Text: "আপনার অ্যাকাউন্টে সক্রিয় আসল অর্থের ব্যালেন্স না থাকলে Deposit অপশন দেখা যেতে পারে। প্রযোজ্য হলে প্ল্যাটফর্মের অ্যাকাউন্ট সক্রিয়করণের শর্ত অনুসরণ করুন। জমা দেওয়ার আগে সব শর্ত ভালোভাবে পর্যালোচনা করুন।",
+          tutorialStep4Title: "সাহায্য দরকার? সাপোর্টে যোগাযোগ করুন",
+          tutorialStep4Text: "লগ ইন করতে না পারলে বা সংযোগে সমস্যা হলে সরাসরি আমাদের সাপোর্ট টিমের সঙ্গে যোগাযোগ করুন। সমস্যা শনাক্ত ও সমাধানে তারা আপনাকে সহায়তা করবে।",
+          tutorialLogin: "লগ ইন",
+          footerMore: "আরও",
+          generalQuestions: "সাধারণ প্রশ্ন",
+          getBonus: "বোনাস নিন",
+          bonusUnavailable: "বোনাস নিন (বর্তমানে বন্ধ)",
+          domainOwnership: "market-qx.pro ডোমেইনের মালিক ON SPOT GROUP LLC।",
+          copyrightNotice: "কপিরাইট © ২০২৭ Quotex। সর্বস্বত্ব সংরক্ষিত",
+          signInOptions: "ডেমো লগ ইন অপশন",
+          messageForm: "বার্তা ফর্ম",
+          accountPanelTitle: "অ্যাকাউন্টে লগ ইন",
+          accountPanelIntro: "QUOTEX PRO-তে চালিয়ে যেতে",
+          accountUnavailable: "অ্যাকাউন্টে লগ ইন সাময়িকভাবে বন্ধ আছে",
+          accountUpdateMessage: "এই সেবার কাজ চলছে। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
+          openAccountPanel: "অ্যাকাউন্ট লগ ইন অবস্থা খুলুন",
+          closeAccountPanel: "অ্যাকাউন্ট লগ ইন অবস্থা বন্ধ করুন",
+          menuDialog: "প্রধান মেনু",
+          menuNavigation: "প্রধান নেভিগেশন",
+          changeLanguage: "ভাষা পরিবর্তন করুন",
+          openMenu: "মেনু খুলুন",
+          closeMenu: "মেনু বন্ধ করুন",
+          login: "লগ ইন",
+          signup: "সাইন আপ",
+          home: "হোম",
+          profile: "ব্যক্তিগত তথ্য",
+          contactUs: "যোগাযোগ করুন",
+          demoAccount: "ডেমো অ্যাকাউন্ট",
+          aboutUs: "আমাদের সম্পর্কে",
+          faq: "প্রশ্নোত্তর",
+          blog: "ব্লগ",
+          menuItemUnavailable: "এই demo-তে বিভাগটি এখনো সংযুক্ত নয়।",
+          heading: "আপনার অ্যাকাউন্ট সংযুক্ত করুন",
+          tabLogin: "লগ ইন",
+          tabRegistration: "নিবন্ধন",
+          demoNotice: "ডেমো: সাবমিট করলে Telegram-এ যাবে। আপনার ইমেইল ও বার্তা পাঠানো হবে না।",
+          email: "ইমেইল",
+          message: "বার্তা",
+          remember: "আমাকে মনে রাখুন",
+          contactUsNow: "আমাদের সাথে যোগাযোগ করুন",
+          submit: "জমা দিন",
+          signInVia: "এর মাধ্যমে লগ ইন",
+          demoInterface: "ডেমো ইন্টারফেস",
+          demoAction: "শুধু ডেমো — কোনো লগ ইন করা হয়নি এবং কোনো অ্যাকাউন্টে প্রবেশ করা হয়নি।",
+          registrationUnavailable: "এই ডেমোতে নিবন্ধন চালু নেই।",
+        },
+        ar: {
+          title: "QUOTEX PRO — نموذج رسائل تجريبي",
+          loadingPage: "جارٍ تحميل الصفحة",
+          brandHome: "الصفحة الرئيسية لـ QUOTEX PRO",
+          demoNavigation: "تنقل المعاينة",
+          footerInformation: "معلومات QUOTEX",
+          tutorialButton: "الشرح",
+          tutorialClose: "العودة إلى صفحة التداول",
+          tutorialBack: "رجوع",
+          tutorialEyebrow: "إشارات الذكاء الاصطناعي • دليل سريع",
+          tutorialTitle: "كيفية الحصول على إشارات مؤشر الذكاء الاصطناعي مجانًا",
+          tutorialSubtitle: "تعلّم كيفية ربط المؤشر بحسابك واستلام إشارات تداول مجانية مدعومة بالذكاء الاصطناعي. اتبع الخطوات البسيطة التالية.",
+          tutorialStep1Title: "سجّل الدخول إلى حسابك",
+          tutorialStep1Text: "انتقل إلى أسفل هذه الشاشة وابحث عن زر LOGIN. انقر عليه لتسجيل الدخول إلى حساب التداول أولًا.",
+          tutorialStep2Title: "اربط حسابك",
+          tutorialStep2Text: "بعد تسجيل الدخول بنجاح، سيصبح ربط المؤشر متاحًا تلقائيًا إذا كان في حسابك رصيد حقيقي نشط واستوفى الحساب متطلبات الاتصال.",
+          tutorialStep3Title: "فعّل حسابك",
+          tutorialStep3Text: "إذا لم يكن في حسابك رصيد حقيقي نشط، فقد يظهر خيار الإيداع. اتبع متطلبات تفعيل الحساب على المنصة إن انطبقت. راجع جميع شروط الإيداع قبل إجراء أي إيداع.",
+          tutorialStep4Title: "هل تحتاج إلى مساعدة؟ تواصل مع الدعم",
+          tutorialStep4Text: "إذا تعذّر عليك تسجيل الدخول أو واجهت مشكلة في الاتصال، فتواصل مباشرةً مع فريق الدعم. سيساعدك الفريق في استكشاف المشكلة وحلها.",
+          tutorialLogin: "تسجيل الدخول",
+          footerMore: "المزيد",
+          generalQuestions: "أسئلة عامة",
+          getBonus: "احصل على مكافأة",
+          bonusUnavailable: "احصل على مكافأة (غير متاحة حاليًا)",
+          domainOwnership: "شركة ON SPOT GROUP LLC هي مالكة النطاق market-qx.pro.",
+          copyrightNotice: "حقوق النشر © 2027 Quotex. جميع الحقوق محفوظة",
+          signInOptions: "خيارات تسجيل الدخول التجريبية",
+          messageForm: "نموذج الرسائل",
+          accountPanelTitle: "تسجيل الدخول إلى الحساب",
+          accountPanelIntro: "للمتابعة إلى QUOTEX PRO",
+          accountUnavailable: "تسجيل الدخول إلى الحساب غير متاح مؤقتًا",
+          accountUpdateMessage: "نعمل على تحديث هذه الخدمة. يُرجى المحاولة لاحقًا.",
+          openAccountPanel: "فتح حالة تسجيل الدخول إلى الحساب",
+          closeAccountPanel: "إغلاق حالة تسجيل الدخول إلى الحساب",
+          menuDialog: "القائمة الرئيسية",
+          menuNavigation: "التنقل الرئيسي",
+          changeLanguage: "تغيير اللغة",
+          openMenu: "فتح القائمة",
+          closeMenu: "إغلاق القائمة",
+          login: "تسجيل الدخول",
+          signup: "إنشاء حساب",
+          home: "الرئيسية",
+          profile: "المعلومات الشخصية",
+          contactUs: "اتصل بنا",
+          demoAccount: "حساب تجريبي",
+          aboutUs: "معلومات عنا",
+          faq: "الأسئلة الشائعة",
+          blog: "المدونة",
+          menuItemUnavailable: "هذا القسم غير متصل في هذه المعاينة.",
+          heading: "اربط حسابك",
+          tabLogin: "تسجيل الدخول",
+          tabRegistration: "التسجيل",
+          demoNotice: "نسخة تجريبية: سيؤدي الإرسال إلى Telegram. لن يتم إرسال بريدك الإلكتروني أو رسالتك.",
+          email: "البريد الإلكتروني",
+          message: "الرسالة",
+          remember: "تذكرني",
+          contactUsNow: "تواصل معنا",
+          submit: "إرسال",
+          signInVia: "تسجيل الدخول عبر",
+          demoInterface: "واجهة تجريبية",
+          demoAction: "معاينة تجريبية فقط — لم يتم تسجيل الدخول ولم يتم الوصول إلى أي حساب.",
+          registrationUnavailable: "التسجيل غير متاح في هذه المعاينة.",
+        }
+      };
+
+      function getPreferredLanguage() {
+        try {
+          const preferredLanguage = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+          return Object.prototype.hasOwnProperty.call(messages, preferredLanguage)
+            ? preferredLanguage
+            : "en";
+        } catch (error) {
+          console.error("Could not read the saved language preference.", error);
+          return "en";
+        }
+      }
+
+      let currentLanguage = getPreferredLanguage();
+      let languageMessages = messages[currentLanguage];
+      const demoStatus = document.getElementById("demo-status");
+      const messageEmail = document.getElementById("message-email");
+      const messageText = document.getElementById("message-text");
+      const submitMessageButton = document.getElementById("submit-message");
+      const menuToggle = document.getElementById("menu-toggle");
+      const demoMenu = document.getElementById("demo-menu");
+      const menuCloseButton = document.getElementById("demo-menu-close");
+      const menuLanguageCode = document.getElementById("menu-language-code");
+      const tutorialLanguageCode = document.getElementById("tutorial-language-code");
+      const tutorialScreen = document.getElementById("tutorial-screen");
+      const tutorialOpenButton = document.getElementById("tutorial-open-button");
+      const tutorialCloseButton = document.getElementById("tutorial-close-button");
+      const tutorialCloseIcon = document.getElementById("tutorial-close-icon");
+      const tutorialLoginButton = document.getElementById("tutorial-login-button");
+      const accountSigninButton = document.getElementById("account-signin-button");
+      const accountSigninPanel = document.getElementById("account-signin-panel");
+      const accountSigninClose = document.getElementById("account-signin-close");
+
+      function applyLanguage(language, persist = true) {
+        if (!Object.prototype.hasOwnProperty.call(messages, language)) return;
+        currentLanguage = language;
+        languageMessages = messages[language];
+        document.documentElement.lang = language;
+        document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+        document.title = languageMessages.title;
+        document.querySelectorAll("[data-i18n]").forEach((element) => {
+          element.textContent = languageMessages[element.dataset.i18n];
+        });
+        document.querySelectorAll("[data-i18n-aria]").forEach((element) => {
+          element.setAttribute("aria-label", languageMessages[element.dataset.i18nAria]);
+        });
+        menuToggle.setAttribute(
+          "aria-label",
+          languageMessages[demoMenu.hidden ? "openMenu" : "closeMenu"]
+        );
+        menuLanguageCode.textContent =
+          language === "ar" ? "AR" : language === "bn" ? "BN" : "EN";
+        tutorialLanguageCode.textContent =
+          language === "ar" ? "AR" : language === "bn" ? "BN" : "EN";
+        if (persist) {
+          try {
+            window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+          } catch (error) {
+            console.error("Could not save the language preference.", error);
+          }
+        }
+      }
+
+      applyLanguage(currentLanguage, false);
+
+      function closeTutorial(returnFocus = false) {
+        tutorialScreen.hidden = true;
+        tutorialOpenButton.setAttribute("aria-expanded", "false");
+        document.body.classList.remove("tutorial-open");
+        if (returnFocus) tutorialOpenButton.focus();
+      }
+
+      function openTutorial() {
+        tutorialScreen.hidden = false;
+        tutorialOpenButton.setAttribute("aria-expanded", "true");
+        document.body.classList.add("tutorial-open");
+        tutorialCloseButton.focus();
+      }
+
+      tutorialOpenButton.addEventListener("click", openTutorial);
+      tutorialCloseButton.addEventListener("click", () => closeTutorial(true));
+      tutorialCloseIcon.addEventListener("click", () => closeTutorial(true));
+      tutorialLoginButton.addEventListener("click", () => closeTutorial(true));
+      tutorialScreen.addEventListener("click", (event) => {
+        if (event.target === tutorialScreen) closeTutorial(true);
+      });
+
+      function closeDemoMenu(returnFocus = false) {
+        demoMenu.hidden = true;
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", languageMessages.openMenu);
+        document.body.classList.remove("menu-open");
+        if (returnFocus) menuToggle.focus();
+      }
+
+      function closeAccountSigninPanel(returnFocus = false) {
+        accountSigninPanel.hidden = true;
+        accountSigninButton.setAttribute("aria-expanded", "false");
+        document.body.classList.remove("account-panel-open");
+        if (returnFocus) accountSigninButton.focus();
+      }
+
+      accountSigninButton.addEventListener("click", () => {
+        accountSigninPanel.hidden = false;
+        accountSigninButton.setAttribute("aria-expanded", "true");
+        document.body.classList.add("account-panel-open");
+        accountSigninClose.focus();
+      });
+
+      accountSigninClose.addEventListener("click", () => closeAccountSigninPanel(true));
+      accountSigninPanel.addEventListener("click", (event) => {
+        if (event.target === accountSigninPanel) closeAccountSigninPanel(true);
+      });
+
+      document.querySelectorAll("[data-demo-message]").forEach((button) => {
+        button.addEventListener("click", () => {
+          if (!demoMenu.hidden) closeDemoMenu(true);
+          demoStatus.removeAttribute("data-i18n");
+          demoStatus.className = "demo-status";
+          demoStatus.textContent = languageMessages[button.dataset.demoMessage];
+          demoStatus.hidden = false;
+        });
+      });
+
+document.querySelector(".footer-bonus-disabled").addEventListener("click", () => {
+  demoStatus.removeAttribute("data-i18n");
+  demoStatus.className = "demo-status";
+  demoStatus.textContent = "Please login your account first.";
+  demoStatus.hidden = false;
+
+  window.scrollTo({
+    top: 0,
+    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+  });
+});
+
+submitMessageButton.addEventListener("click", () => {
+  if (!messageEmail.reportValidity() || !messageText.reportValidity()) return;
+  if (!messageText.value.trim()) {
+    messageText.setCustomValidity(languageMessages.emptyMessage);
+    messageText.reportValidity();
+    messageText.setCustomValidity("");
+    return;
+  }
+
+  window.location.assign("https://quotexprouk.github.io/quotexpro.payment/");
+});
+
+
+      menuToggle.addEventListener("click", () => {
+        const willOpen = demoMenu.hidden;
+        if (willOpen) {
+          demoMenu.hidden = false;
+          document.body.classList.add("menu-open");
+          menuToggle.setAttribute("aria-expanded", "true");
+          menuToggle.setAttribute("aria-label", languageMessages.closeMenu);
+          menuCloseButton.focus();
+        } else {
+          closeDemoMenu(true);
+        }
+      });
+
+      menuCloseButton.addEventListener("click", () => closeDemoMenu(true));
+      demoMenu.addEventListener("click", (event) => {
+        if (event.target === demoMenu) closeDemoMenu(true);
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !tutorialScreen.hidden) {
+          closeTutorial(true);
+          return;
+        }
+        if (event.key === "Escape" && !accountSigninPanel.hidden) {
+          closeAccountSigninPanel(true);
+          return;
+        }
+        if (event.key === "Escape" && !demoMenu.hidden) {
+          closeDemoMenu(true);
+        }
+      });
+
+      const cycleLanguage = () => {
+        const languages = ["en", "bn", "ar"];
+        const nextLanguage = languages[(languages.indexOf(currentLanguage) + 1) % languages.length];
+        applyLanguage(nextLanguage);
+      };
+
+      document.getElementById("menu-language-button").addEventListener("click", cycleLanguage);
+      document.getElementById("tutorial-language-button").addEventListener("click", cycleLanguage);
+
+      window.setTimeout(() => {
+        document.documentElement.classList.remove("is-refreshing");
+      }, 650);
+
+      window.addEventListener("pagehide", () => {
+        document.documentElement.classList.add("is-refreshing");
+      });
+
+      window.addEventListener("pageshow", (event) => {
+        if (event.persisted) document.documentElement.classList.remove("is-refreshing");
+      });
+
+    </script>
+  </body>
+</html>
